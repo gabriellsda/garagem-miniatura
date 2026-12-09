@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: #f4efe4;
+  color: #0c0c0e;
+}
+
+.track-line {
+  background-image: linear-gradient(#f5c400, #f5c400);
+  background-size: 100% 4px;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+}
+
+.cardboard {
+  background: #fffdf8;
+  border: 1px solid rgba(12, 12, 14, 0.08);
+}
+
+.badge {
+  @apply inline-flex items-center rounded-sm px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.14em];
+}

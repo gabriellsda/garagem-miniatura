@@ -1,0 +1,58 @@
+import Link from "next/link";
+import type { Viewer } from "@/lib/viewer";
+import { canModerate } from "@/lib/viewer";
+
+export function Header({ viewer }: { viewer: Viewer | null }) {
+  return (
+    <header className="sticky top-0 z-20 border-b border-black/10 bg-asphalt text-cream">
+      <div className="h-1 w-full bg-lemon" />
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+        <Link href="/" className="flex items-end gap-2">
+          <span className="font-display text-4xl leading-none tracking-wide text-lemon">PISTA</span>
+          <span className="mb-1 rounded-sm bg-flame px-1.5 font-display text-lg leading-none text-cream">
+            164
+          </span>
+        </Link>
+        <nav className="hidden items-center gap-5 text-sm text-cream/80 sm:flex">
+          <Link href="/" className="hover:text-lemon">
+            Catálogo
+          </Link>
+          <Link href="/vender" className="hover:text-lemon">
+            Vender
+          </Link>
+          <Link href="/pedidos" className="hover:text-lemon">
+            Pedidos
+          </Link>
+          <Link href="/vendas" className="hover:text-lemon">
+            Vendas
+          </Link>
+          <Link href="/carteira" className="hover:text-lemon">
+            Carteira
+          </Link>
+          {viewer && canModerate(viewer) ? (
+            <Link href="/admin" className="hover:text-lemon">
+              Disputas
+            </Link>
+          ) : null}
+        </nav>
+        <nav className="flex flex-wrap justify-end gap-x-3 gap-y-1 text-[11px] uppercase tracking-widest text-cream/80 sm:hidden">
+          <Link href="/">Catálogo</Link>
+          <Link href="/vender">Vender</Link>
+          <Link href="/pedidos">Pedidos</Link>
+          <Link href="/vendas">Vendas</Link>
+          <Link href="/carteira">Carteira</Link>
+        </nav>
+        <div className="text-right text-xs text-cream/70">
+          {viewer ? (
+            <>
+              <div className="text-cream">{viewer.name}</div>
+              {viewer.simulated ? <div>visualizador simulado</div> : null}
+            </>
+          ) : (
+            <div>entre pelo Cursor para comprar</div>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
