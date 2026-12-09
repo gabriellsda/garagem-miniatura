@@ -29,6 +29,9 @@ export function Header({ viewer }: { viewer: Viewer | null }) {
           <Link href="/carteira" className="hover:text-lemon">
             Carteira
           </Link>
+          <Link href="/inventario" className="hover:text-lemon">
+            Inventário
+          </Link>
           {viewer && canModerate(viewer) ? (
             <Link href="/admin" className="hover:text-lemon">
               Disputas
@@ -41,6 +44,7 @@ export function Header({ viewer }: { viewer: Viewer | null }) {
           <Link href="/pedidos">Pedidos</Link>
           <Link href="/vendas">Vendas</Link>
           <Link href="/carteira">Carteira</Link>
+          <Link href="/inventario">Inventário</Link>
         </nav>
         <div className="text-right text-xs text-cream/70">
           {viewer ? (

@@ -15,8 +15,8 @@ export default async function SellPage() {
         <p className="text-xs uppercase tracking-[0.24em] text-flame">garagem</p>
         <h1 className="font-display text-5xl leading-none">Anunciar uma peça</h1>
         <p className="mt-2 max-w-xl text-ink/70">
-          O comprador paga para a Pista 164. Você só recebe depois da confirmação — a taxa é 8,5% +
-          R$ 1,50 sobre o valor da miniatura, não sobre o frete.
+          Informe o estoque na entrada. Cada venda gera uma saída. A pista fica com 7% do valor da
+          miniatura na liberação — o frete segue inteiro para você.
         </p>
       </header>
       {viewer ? (

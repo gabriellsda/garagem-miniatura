@@ -35,6 +35,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
             <div className="text-xs text-chrome">
               {labelOf(CONDITIONS, listing.condition)}
               {listing.seller_city ? ` · ${listing.seller_city}` : ""}
+              {` · ${listing.stock} un.`}
             </div>
           </div>
           <span className="text-xs uppercase tracking-widest text-ink/50 group-hover:text-flame">

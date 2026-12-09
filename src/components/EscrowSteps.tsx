@@ -2,7 +2,7 @@ const STEPS = [
   { n: "01", t: "Você paga", d: "PIX, cartão ou saldo. O valor não vai direto ao vendedor." },
   { n: "02", t: "Fica retido", d: "O intermediador segura o pagamento em custódia." },
   { n: "03", t: "O vendedor envia", d: "Com código de rastreio. Você acompanha o pedido." },
-  { n: "04", t: "Você confirma", d: "Aí sim liberamos o valor, descontada a taxa da pista." },
+  { n: "04", t: "Você confirma", d: "Aí sim liberamos o valor. 7% da transação fica na pista." },
 ];
 
 export function EscrowSteps() {

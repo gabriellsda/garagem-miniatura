@@ -35,6 +35,7 @@ export function ListingForm({ defaultCity }: { defaultCity: string }) {
           description: form.get("description"),
           price: form.get("price"),
           shipping: form.get("shipping"),
+          stock: Number(form.get("stock")),
           city: form.get("city"),
         }),
       });
@@ -122,9 +123,10 @@ export function ListingForm({ defaultCity }: { defaultCity: string }) {
             className="mt-1 w-full border border-black/10 bg-cream px-3 py-2 text-sm text-ink"
           />
         </label>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Preço (R$)" name="price" placeholder="149,90" required />
           <Field label="Frete (R$)" name="shipping" placeholder="18,00" defaultValue="0" />
+          <Field label="Estoque (entrada)" name="stock" type="number" defaultValue="1" required />
           <Field label="Cidade" name="city" placeholder="Belém, PA" defaultValue={defaultCity} />
         </div>
         {error ? <p className="text-sm text-flame">{error}</p> : null}
@@ -139,7 +141,7 @@ export function ListingForm({ defaultCity }: { defaultCity: string }) {
         <div className="text-xs uppercase tracking-widest text-chrome">prévia 1:64</div>
         <Diecast color={color} accent={accent} silhouette={silhouette} rarity={rarity} className="mt-2 h-28 w-full" />
         <p className="mt-3 text-sm text-ink/70">
-          A taxa de 8,5% + R$ 1,50 só é cobrada quando o comprador confirma o recebimento.
+          Cada venda gera uma saída no estoque. A pista fica com 7% da transação na liberação.
         </p>
       </aside>
     </form>

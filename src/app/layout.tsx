@@ -34,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Header viewer={viewer} />
         <main className="mx-auto min-h-[calc(100vh-4rem)] w-full max-w-6xl px-4 pb-20 pt-8">{children}</main>
         <footer className="border-t border-black/10 px-4 py-6 text-center text-xs text-chrome">
-          Pista 164 · intermediador de pagamento para coleção 1:64 · taxa 8,5% + R$ 1,50 na liberação
+          Pista 164 · intermediador de pagamento · inventário entrada/saída · taxa 7% por transação
         </footer>
       </body>
     </html>

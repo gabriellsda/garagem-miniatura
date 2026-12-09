@@ -2,7 +2,7 @@
 
 Marketplace brasileiro de Hot Wheels 1:64 com **intermediador de pagamento** (custódia).
 
-O comprador paga, o valor fica retido, o vendedor envia, o comprador confirma — só então o vendedor recebe, descontada a taxa da pista (8,5% + R$ 1,50).
+O comprador paga, o valor fica retido, o vendedor envia, o comprador confirma — só então o vendedor recebe, descontada a taxa da pista (7% de cada transação). Entrada e saída de estoque ficam no kardex em Inventário.
 
 ## Como usar
 

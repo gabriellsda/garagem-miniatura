@@ -41,7 +41,7 @@ export default async function PedidoPage({ params }: { params: { id: string } })
               <div>Vendedor: {order.seller_name ?? "—"}</div>
               <div>Peça: {brl(order.price_cents)}</div>
               <div>Frete: {brl(order.shipping_cents)}</div>
-              <div>Taxa da pista: {brl(order.fee_cents)}</div>
+              <div>Taxa da pista (7%): {brl(order.fee_cents)}</div>
               <div>Intermediador: {order.payment_provider === "mercadopago" ? "Mercado Pago" : "simulado (amostra)"}</div>
             </dl>
             {order.tracking_code ? (

@@ -5,8 +5,14 @@ export function brl(cents: number): string {
   }).format(cents / 100);
 }
 
+export const PLATFORM_FEE_RATE = 0.07;
+
 export function platformFeeCents(priceCents: number): number {
-  return Math.round(priceCents * 0.085) + 150;
+  return Math.round(priceCents * PLATFORM_FEE_RATE);
+}
+
+export function platformFeeLabel(): string {
+  return "7%";
 }
 
 export function sellerPayoutCents(priceCents: number, shippingCents: number): number {

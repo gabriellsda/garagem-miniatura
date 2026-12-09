@@ -58,6 +58,10 @@ export async function POST(request: Request) {
     return jsonError("Preço entre R$ 5,00 e R$ 50.000,00.", 400);
   }
   if (shippingCents === null || shippingCents > 20000) return jsonError("Frete inválido.", 400);
+  const stock = Number(body.stock ?? 1);
+  if (!Number.isInteger(stock) || stock < 1 || stock > 99) {
+    return jsonError("Estoque inicial entre 1 e 99.", 400);
+  }
 
   const listing = await createListing(viewer, {
     title,
@@ -72,6 +76,7 @@ export async function POST(request: Request) {
     priceCents,
     shippingCents,
     city,
+    stock,
   });
   return jsonOk({ id: listing.id }, 201);
 }

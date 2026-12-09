@@ -1,13 +1,14 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { OrderList } from "@/components/OrderList";
-import { listDisputedOrders } from "@/lib/store";
+import { brl } from "@/lib/money";
+import { listDisputedOrders, platformRevenueCents } from "@/lib/store";
 import { canModerate, optionalViewer } from "@/lib/viewer";
 
 export default async function AdminPage() {
   const viewer = await optionalViewer(headers());
   if (!viewer || !canModerate(viewer)) notFound();
-  const orders = await listDisputedOrders();
+  const [orders, revenueCents] = await Promise.all([listDisputedOrders(), platformRevenueCents()]);
   return (
     <div className="space-y-6">
       <header>
@@ -17,6 +18,10 @@ export default async function AdminPage() {
           Libere o pagamento ao vendedor ou devolva o valor ao comprador. Só administradores da equipe.
         </p>
       </header>
+      <div className="cardboard rounded-md p-6">
+        <div className="text-xs uppercase tracking-widest text-chrome">nossa taxa (7% das transações liberadas)</div>
+        <div className="font-display text-5xl text-flame">{brl(revenueCents)}</div>
+      </div>
       <OrderList orders={orders} empty="Nenhuma disputa aberta." />
     </div>
   );

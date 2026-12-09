@@ -1,5 +1,5 @@
 import { sql } from "./db";
-import type { Listing, Order, OrderEvent } from "./catalog";
+import type { InventoryMovement, Listing, Order, OrderEvent } from "./catalog";
 import { platformFeeCents } from "./money";
 import { newId } from "./ids";
 import { SAMPLE_LISTINGS, SAMPLE_SELLERS } from "./seed-data";
@@ -38,6 +38,90 @@ export async function ensureSeeded(): Promise<void> {
         car.shippingCents,
       ],
     );
+    await insertMovement({
+      listingId: car.id,
+      sellerId: car.sellerId,
+      kind: "entrada",
+      quantity: 1,
+      balanceAfter: 1,
+      note: "Entrada inicial de amostra",
+    });
+  }
+}
+
+async function insertMovement(input: {
+  listingId: string;
+  sellerId: string;
+  kind: "entrada" | "saida";
+  quantity: number;
+  balanceAfter: number;
+  note: string;
+  orderId?: string | null;
+}) {
+  await sql(
+    `insert into inventory_movements (
+      id, listing_id, seller_id, order_id, kind, quantity, balance_after, note
+    ) values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+    [
+      newId("inv"),
+      input.listingId,
+      input.sellerId,
+      input.orderId ?? null,
+      input.kind,
+      input.quantity,
+      input.balanceAfter,
+      input.note,
+    ],
+  );
+}
+
+export async function ensureInventory(): Promise<void> {
+  await ensureSeeded();
+  const rows = await sql<{ count: string }>(
+    "select count(*)::text as count from inventory_movements",
+  );
+  if (Number(rows[0]?.count ?? 0) > 0) return;
+
+  const listings = await sql<{ id: string; seller_id: string; stock: number; title: string }>(
+    "select id, seller_id, stock, title from listings",
+  );
+  for (const listing of listings) {
+    const sold = await sql<{ count: string }>(
+      `select count(*)::text as count from orders
+       where listing_id = $1 and status not in ('cancelled', 'refunded')`,
+      [listing.id],
+    );
+    const soldCount = Number(sold[0]?.count ?? 0);
+    const original = listing.stock + soldCount;
+    if (original > 0) {
+      await insertMovement({
+        listingId: listing.id,
+        sellerId: listing.seller_id,
+        kind: "entrada",
+        quantity: original,
+        balanceAfter: original,
+        note: "Saldo inicial",
+      });
+    }
+    const orders = await sql<{ id: string }>(
+      `select id from orders
+       where listing_id = $1 and status not in ('cancelled', 'refunded')
+       order by created_at asc`,
+      [listing.id],
+    );
+    let balance = original;
+    for (const order of orders) {
+      balance -= 1;
+      await insertMovement({
+        listingId: listing.id,
+        sellerId: listing.seller_id,
+        kind: "saida",
+        quantity: 1,
+        balanceAfter: Math.max(balance, 0),
+        note: "Saída por venda",
+        orderId: order.id,
+      });
+    }
   }
 }
 
@@ -58,7 +142,7 @@ export async function listListings(filters: {
   condition?: string;
   sellerId?: string;
 }): Promise<Listing[]> {
-  await ensureSeeded();
+  await ensureInventory();
   const clauses = ["l.status = 'active'", "l.stock > 0"];
   const params: unknown[] = [];
   if (filters.sellerId) {
@@ -92,7 +176,7 @@ export async function listListings(filters: {
 }
 
 export async function getListing(id: string): Promise<Listing | null> {
-  await ensureSeeded();
+  await ensureInventory();
   const rows = await sql<Listing>(
     `select l.*, p.display_name as seller_name, p.city as seller_city
      from listings l
@@ -118,15 +202,17 @@ export async function createListing(
     priceCents: number;
     shippingCents: number;
     city: string;
+    stock: number;
   },
 ): Promise<Listing> {
   await upsertProfile(seller, input.city);
   const id = newId("car");
+  const stock = Math.max(1, Math.min(99, Math.floor(input.stock)));
   await sql(
     `insert into listings (
       id, seller_id, title, series, year, scale, condition, rarity, silhouette,
       color, accent, description, price_cents, shipping_cents, stock, status, sample
-    ) values ($1,$2,$3,$4,$5,'1:64',$6,$7,$8,$9,$10,$11,$12,$13,1,'active', false)`,
+    ) values ($1,$2,$3,$4,$5,'1:64',$6,$7,$8,$9,$10,$11,$12,$13,$14,'active', false)`,
     [
       id,
       seller.sub,
@@ -141,8 +227,17 @@ export async function createListing(
       input.description,
       input.priceCents,
       input.shippingCents,
+      stock,
     ],
   );
+  await insertMovement({
+    listingId: id,
+    sellerId: seller.sub,
+    kind: "entrada",
+    quantity: stock,
+    balanceAfter: stock,
+    note: "Entrada inicial do anúncio",
+  });
   const listing = await getListing(id);
   if (!listing) throw new Error("Falha ao criar anúncio.");
   return listing;
@@ -222,8 +317,12 @@ export async function createOrder(buyer: Viewer, listing: Listing): Promise<Orde
   const fee = platformFeeCents(listing.price_cents);
   const id = newId("ord");
   const provider = process.env.MERCADOPAGO_ACCESS_TOKEN?.trim() ? "mercadopago" : "simulated";
-  const updated = await sql(
-    "update listings set stock = stock - 1, status = case when stock - 1 <= 0 then 'sold' else status end where id = $1 and stock > 0 and status = 'active' returning id",
+  const updated = await sql<{ id: string; stock: number }>(
+    `update listings
+     set stock = stock - 1,
+         status = case when stock - 1 <= 0 then 'sold' else status end
+     where id = $1 and stock > 0 and status = 'active'
+     returning id, stock`,
     [listing.id],
   );
   if (updated.length === 0) {
@@ -246,11 +345,20 @@ export async function createOrder(buyer: Viewer, listing: Listing): Promise<Orde
       provider,
     ],
   );
+  await insertMovement({
+    listingId: listing.id,
+    sellerId: listing.seller_id,
+    kind: "saida",
+    quantity: 1,
+    balanceAfter: updated[0].stock,
+    note: "Saída por venda",
+    orderId: id,
+  });
   await addEvent(
     id,
     buyer.sub,
     "created",
-    "Pedido criado. O pagamento fica retido pelo intermediador até a confirmação da entrega.",
+    "Pedido criado. O pagamento fica retido pelo intermediador até a confirmação da entrega. Taxa da pista: 7%.",
   );
   const order = await getOrder(id);
   if (!order) throw new Error("Falha ao criar pedido.");
@@ -318,13 +426,13 @@ export async function confirmReceipt(order: Order, buyerId: string): Promise<Ord
   await sql(
     `insert into wallet_entries (id, owner_id, order_id, kind, amount_cents, note)
      values ($1,$2,$3,'fee',$4,$5)`,
-    [newId("wal"), "platform", order.id, order.fee_cents, `Taxa Pista 164 · ${order.id}`],
+    [newId("wal"), "platform", order.id, order.fee_cents, `Taxa 7% Pista 164 · ${order.id}`],
   );
   await addEvent(
     order.id,
     buyerId,
     "completed",
-    "Comprador confirmou o recebimento. Valor liberado para o vendedor.",
+    "Comprador confirmou o recebimento. Valor liberado para o vendedor (7% da transação para a pista).",
   );
   return getOrder(order.id);
 }
@@ -365,14 +473,25 @@ export async function resolveDispute(
     await sql(
       `insert into wallet_entries (id, owner_id, order_id, kind, amount_cents, note)
        values ($1,$2,$3,'fee',$4,$5)`,
-      [newId("wal"), "platform", order.id, order.fee_cents, `Taxa Pista 164 · ${order.id}`],
+      [newId("wal"), "platform", order.id, order.fee_cents, `Taxa 7% Pista 164 · ${order.id}`],
     );
     await addEvent(order.id, actorId, "resolved", `Pagamento liberado ao vendedor. ${note}`.trim());
   } else {
-    await sql(
-      "update listings set stock = stock + 1, status = 'active' where id = $1",
+    const restocked = await sql<{ stock: number; seller_id: string }>(
+      `update listings set stock = stock + 1, status = 'active' where id = $1 returning stock, seller_id`,
       [order.listing_id],
     );
+    if (restocked[0]) {
+      await insertMovement({
+        listingId: order.listing_id,
+        sellerId: restocked[0].seller_id,
+        kind: "entrada",
+        quantity: 1,
+        balanceAfter: restocked[0].stock,
+        note: "Entrada por reembolso",
+        orderId: order.id,
+      });
+    }
     await addEvent(order.id, actorId, "resolved", `Reembolso ao comprador. ${note}`.trim());
   }
   return getOrder(order.id);
@@ -383,12 +502,27 @@ export async function cancelUnpaid(order: Order, actorId: string): Promise<Order
   if (order.buyer_id !== actorId && order.seller_id !== actorId) {
     throw new Error("Sem permissão para cancelar.");
   }
-  await sql("update orders set status = 'cancelled' where id = $1", [order.id]);
-  await sql(
-    "update listings set stock = stock + 1, status = 'active' where id = $1",
+  const cancelled = await sql(
+    "update orders set status = 'cancelled' where id = $1 and status = 'pending_payment' returning id",
+    [order.id],
+  );
+  if (cancelled.length === 0) throw new Error("Só pedidos não pagos podem ser cancelados.");
+  const restocked = await sql<{ stock: number; seller_id: string }>(
+    `update listings set stock = stock + 1, status = 'active' where id = $1 returning stock, seller_id`,
     [order.listing_id],
   );
-  await addEvent(order.id, actorId, "cancelled", "Pedido cancelado antes do pagamento.");
+  if (restocked[0]) {
+    await insertMovement({
+      listingId: order.listing_id,
+      sellerId: restocked[0].seller_id,
+      kind: "entrada",
+      quantity: 1,
+      balanceAfter: restocked[0].stock,
+      note: "Entrada por cancelamento",
+      orderId: order.id,
+    });
+  }
+  await addEvent(order.id, actorId, "cancelled", "Pedido cancelado antes do pagamento. Peça voltou ao estoque.");
   return getOrder(order.id);
 }
 
@@ -420,4 +554,77 @@ export async function walletFor(ownerId: string) {
     heldCents: Number(heldRows[0]?.total ?? 0),
     entries,
   };
+}
+
+export async function addStock(
+  sellerId: string,
+  listingId: string,
+  quantity: number,
+  note: string,
+): Promise<Listing> {
+  const qty = Math.floor(quantity);
+  if (qty < 1 || qty > 99) throw new Error("Quantidade de entrada entre 1 e 99.");
+  const updated = await sql<{ stock: number }>(
+    `update listings
+     set stock = stock + $3,
+         status = case when status = 'sold' then 'active' else status end
+     where id = $1 and seller_id = $2
+     returning stock`,
+    [listingId, sellerId, qty],
+  );
+  if (updated.length === 0) throw new Error("Anúncio não encontrado.");
+  await insertMovement({
+    listingId,
+    sellerId,
+    kind: "entrada",
+    quantity: qty,
+    balanceAfter: updated[0].stock,
+    note: note.trim() || "Entrada de estoque",
+  });
+  const listing = await getListing(listingId);
+  if (!listing) throw new Error("Anúncio não encontrado.");
+  return listing;
+}
+
+export async function listInventory(sellerId: string): Promise<InventoryMovement[]> {
+  await ensureInventory();
+  return sql<InventoryMovement>(
+    `select m.*, l.title as listing_title
+     from inventory_movements m
+     left join listings l on l.id = m.listing_id
+     where m.seller_id = $1
+     order by m.created_at desc
+     limit 120`,
+    [sellerId],
+  );
+}
+
+export async function inventorySummary(sellerId: string) {
+  await ensureInventory();
+  const onHand = await sql<{ total: string }>(
+    `select coalesce(sum(stock), 0)::text as total from listings where seller_id = $1`,
+    [sellerId],
+  );
+  const totals = await sql<{ kind: string; total: string }>(
+    `select kind, coalesce(sum(quantity), 0)::text as total
+     from inventory_movements
+     where seller_id = $1
+     group by kind`,
+    [sellerId],
+  );
+  const map = Object.fromEntries(totals.map((row) => [row.kind, Number(row.total)]));
+  return {
+    onHand: Number(onHand[0]?.total ?? 0),
+    entradas: map.entrada ?? 0,
+    saidas: map.saida ?? 0,
+  };
+}
+
+export async function platformRevenueCents(): Promise<number> {
+  const rows = await sql<{ total: string }>(
+    `select coalesce(sum(amount_cents), 0)::text as total
+     from wallet_entries
+     where owner_id = 'platform'`,
+  );
+  return Number(rows[0]?.total ?? 0);
 }

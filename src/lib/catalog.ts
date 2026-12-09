@@ -56,6 +56,19 @@ export type Listing = {
   seller_city?: string;
 };
 
+export type InventoryMovement = {
+  id: string;
+  listing_id: string;
+  seller_id: string;
+  order_id: string | null;
+  kind: "entrada" | "saida";
+  quantity: number;
+  balance_after: number;
+  note: string;
+  created_at: string;
+  listing_title?: string;
+};
+
 export type Order = {
   id: string;
   listing_id: string;

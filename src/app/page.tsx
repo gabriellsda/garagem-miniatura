@@ -23,8 +23,8 @@ export default async function Home({
           Hot Wheels com intermediador de pagamento.
         </h1>
         <p className="mt-4 max-w-xl text-cream/75">
-          Você paga, a Pista 164 segura o valor, o vendedor envia, você confirma. Sem depósito no
-          Pix do desconhecido. Catálogo abaixo mistura peças de amostra e anúncios reais.
+          Você paga, a Pista 164 segura o valor, o vendedor envia, você confirma. Cada transação
+          deixa 7% na pista. Estoque entra e sai no kardex. Catálogo abaixo mistura amostra e anúncios reais.
         </p>
       </section>
 

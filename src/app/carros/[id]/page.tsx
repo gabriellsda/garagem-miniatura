@@ -61,8 +61,12 @@ export default async function CarPage({ params }: { params: { id: string } }) {
               <dt>Você paga</dt>
               <dd className="font-semibold">{brl(total)}</dd>
             </div>
+            <div className="flex justify-between">
+              <dt>Estoque</dt>
+              <dd>{listing.stock} un.</dd>
+            </div>
             <div className="flex justify-between text-chrome">
-              <dt>Taxa do intermediador (vendedor)</dt>
+              <dt>Taxa da pista (7%)</dt>
               <dd>{brl(fee)}</dd>
             </div>
             <div className="flex justify-between text-chrome">
