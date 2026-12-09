@@ -2,12 +2,14 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { SimulatedPay } from "@/components/SimulatedPay";
 import { brl } from "@/lib/money";
+import { simulatedPaymentsAllowed } from "@/lib/payments";
 import { getOrder } from "@/lib/store";
 import { optionalViewer } from "@/lib/viewer";
 
 export default async function SimulatedPayPage({ params }: { params: { orderId: string } }) {
   const viewer = await optionalViewer(headers());
   const order = await getOrder(params.orderId);
+  if (!simulatedPaymentsAllowed()) notFound();
   if (!order || !viewer || order.buyer_id !== viewer.sub) notFound();
 
   return (

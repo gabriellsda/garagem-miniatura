@@ -1,5 +1,5 @@
 import { assertSameOrigin, jsonError, jsonOk } from "@/lib/csrf";
-import { createCheckout } from "@/lib/payments";
+import { createCheckout, isPublishedHost, paymentProviderReady } from "@/lib/payments";
 import { createOrder, getListing } from "@/lib/store";
 import { requirePerson } from "@/lib/viewer";
 
@@ -20,6 +20,9 @@ export async function POST(request: Request) {
   const listingId = String(body.listingId ?? "");
   const listing = await getListing(listingId);
   if (!listing) return jsonError("Anúncio não encontrado.", 404);
+  if (isPublishedHost() && !paymentProviderReady()) {
+    return jsonError("Pagamento real não configurado.", 503);
+  }
 
   try {
     const order = await createOrder(viewer, listing);

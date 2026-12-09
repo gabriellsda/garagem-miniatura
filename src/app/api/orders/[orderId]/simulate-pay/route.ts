@@ -1,4 +1,5 @@
 import { assertSameOrigin, jsonError, jsonOk } from "@/lib/csrf";
+import { simulatedPaymentsAllowed } from "@/lib/payments";
 import { getOrder, markHeld } from "@/lib/store";
 import { requirePerson } from "@/lib/viewer";
 
@@ -9,8 +10,8 @@ export async function POST(request: Request, { params }: { params: { orderId: st
   if (csrf) return csrf;
   const viewer = await requirePerson(request);
   if (viewer instanceof Response) return viewer;
-  if (process.env.MERCADOPAGO_ACCESS_TOKEN?.trim()) {
-    return jsonError("Pagamento simulado desligado com Mercado Pago configurado.", 400);
+  if (!simulatedPaymentsAllowed()) {
+    return jsonError("Pagamento simulado só existe no ambiente local de amostra.", 403);
   }
   const order = await getOrder(params.orderId);
   if (!order) return jsonError("Pedido não encontrado.", 404);

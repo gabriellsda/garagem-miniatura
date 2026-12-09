@@ -23,6 +23,14 @@ export function paymentProviderReady(): boolean {
   return MP_TOKEN.length > 0;
 }
 
+export function isPublishedHost(): boolean {
+  return Boolean(process.env.CURSOR_APP_ID?.trim() || process.env.VERCEL);
+}
+
+export function simulatedPaymentsAllowed(): boolean {
+  return !isPublishedHost() && MP_TOKEN.length === 0;
+}
+
 export function publicOrigin(request: Request): string {
   const origin = request.headers.get("origin");
   if (origin && origin !== "null") return origin.replace(/\/$/, "");
@@ -34,6 +42,9 @@ export async function createCheckout(
   order: Order,
 ): Promise<CheckoutSession> {
   if (!MP_TOKEN) {
+    if (isPublishedHost()) {
+      throw new Error("Pagamento real não configurado. Defina o token do Mercado Pago.");
+    }
     const paymentRef = `sim_${order.id}`;
     await sql("update orders set payment_ref = $2 where id = $1", [order.id, paymentRef]);
     return {

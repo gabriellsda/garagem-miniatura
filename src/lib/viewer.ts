@@ -1,4 +1,4 @@
-import { getIdentity, requireIdentity } from "../../cursor/identity.js";
+import { getIdentity, requireIdentity, requireTeamRole } from "../../cursor/identity.js";
 
 export type Viewer = {
   sub: string;
@@ -46,8 +46,19 @@ export async function requirePerson(request: IdentityInput): Promise<Viewer | Re
 }
 
 export function canModerate(viewer: Viewer): boolean {
-  if (viewer.appVisibility === "team") {
-    return viewer.teamRole === "admin";
+  return viewer.kind === "person" && viewer.appVisibility === "team" && viewer.teamRole === "admin";
+}
+
+export async function requireModerator(request: IdentityInput): Promise<Viewer | Response> {
+  const identity = await requireIdentity(request);
+  if (identity instanceof Response) return identity;
+  if (!("kind" in identity) || identity.kind === "key") {
+    return Response.json(
+      { error: "Esta ação precisa de um administrador da equipe." },
+      { status: 403, headers: { "cache-control": "private, no-store" } },
+    );
   }
-  return viewer.kind === "person";
+  const admin = requireTeamRole(identity, ["admin"]);
+  if (admin instanceof Response) return admin;
+  return toViewer(identity);
 }

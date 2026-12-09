@@ -373,7 +373,11 @@ export async function createOrder(buyer: Viewer, listing: Listing): Promise<Orde
   await upsertProfile(buyer);
   const fee = platformFeeCents(listing.price_cents);
   const id = newId("ord");
-  const provider = process.env.MERCADOPAGO_ACCESS_TOKEN?.trim() ? "mercadopago" : "simulated";
+  const provider = process.env.MERCADOPAGO_ACCESS_TOKEN?.trim()
+    ? "mercadopago"
+    : process.env.CURSOR_APP_ID?.trim() || process.env.VERCEL
+      ? "mercadopago"
+      : "simulated";
   const listingRef = firestore().collection("listings").doc(listing.id);
   const newStock = await firestore().runTransaction(async (tx) => {
     const snap = await tx.get(listingRef);

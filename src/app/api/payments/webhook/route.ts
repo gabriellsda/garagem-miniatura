@@ -7,11 +7,11 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const raw = await request.text();
   if (raw.length > 20_000) return jsonError("Payload grande demais.", 413);
-  if (webhookSecretConfigured() && !verifyMercadoPagoSignature(request, raw)) {
-    return jsonError("Assinatura inválida.", 401);
-  }
   if (!process.env.MERCADOPAGO_ACCESS_TOKEN?.trim()) {
     return jsonError("Webhook indisponível sem Mercado Pago.", 503);
+  }
+  if (!webhookSecretConfigured() || !verifyMercadoPagoSignature(request, raw)) {
+    return jsonError("Assinatura inválida.", 401);
   }
 
   let payload: { data?: { id?: string | number }; type?: string; action?: string };

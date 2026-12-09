@@ -1,15 +1,14 @@
 import { assertSameOrigin, jsonError, jsonOk } from "@/lib/csrf";
 import { getOrder, resolveDispute } from "@/lib/store";
-import { canModerate, requirePerson } from "@/lib/viewer";
+import { requireModerator } from "@/lib/viewer";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request, { params }: { params: { orderId: string } }) {
   const csrf = assertSameOrigin(request);
   if (csrf) return csrf;
-  const viewer = await requirePerson(request);
+  const viewer = await requireModerator(request);
   if (viewer instanceof Response) return viewer;
-  if (!canModerate(viewer)) return jsonError("Sem permissão para mediar.", 403);
   const order = await getOrder(params.orderId);
   if (!order) return jsonError("Pedido não encontrado.", 404);
   let body: { decision?: string; note?: string };

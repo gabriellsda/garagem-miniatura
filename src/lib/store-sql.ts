@@ -316,7 +316,11 @@ export async function createOrder(buyer: Viewer, listing: Listing): Promise<Orde
   await upsertProfile(buyer);
   const fee = platformFeeCents(listing.price_cents);
   const id = newId("ord");
-  const provider = process.env.MERCADOPAGO_ACCESS_TOKEN?.trim() ? "mercadopago" : "simulated";
+  const provider = process.env.MERCADOPAGO_ACCESS_TOKEN?.trim()
+    ? "mercadopago"
+    : process.env.CURSOR_APP_ID?.trim() || process.env.VERCEL
+      ? "mercadopago"
+      : "simulated";
   const updated = await sql<{ id: string; stock: number }>(
     `update listings
      set stock = stock - 1,
