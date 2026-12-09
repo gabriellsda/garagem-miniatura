@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // All marketplace reads/writes go through the Next.js server with
+    // firebase-admin (Cursor identity). Clients never talk to Firestore.
+    //
+    // Collection: profiles
+    // Document ID: Cursor identity.sub
+    // Fields: display_name string, email string, city string, created_at string
+    //
+    // Collection: listings
+    // Document ID: car_*
+    // Fields: seller_id, title, series, year int, scale, condition, rarity,
+    //         silhouette, color, accent, description, price_cents int,
+    //         shipping_cents int, stock int, status, sample bool, created_at
+    //
+    // Collection: orders
+    // Document ID: ord_*
+    // Fields: listing_id, buyer_id, seller_id, title_snapshot, price_cents,
+    //         shipping_cents, fee_cents (7% of price), status, tracking_*,
+    //         dispute_reason, resolution_note, payment_provider, payment_ref,
+    //         paid_at, shipped_at, completed_at, created_at
+    //
+    // Collection: order_events
+    // Collection: inventory_movements (kind: entrada | saida)
+    // Collection: wallet_entries (owner_id seller or "platform")
+    //
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function denyAll() {
+      return false;
+    }
+
+    // ===============================================================
+    // Access: default deny. Admin SDK bypasses these rules.
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if denyAll() && isAuthenticated();
+    }
+  }
+}

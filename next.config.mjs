@@ -2,7 +2,7 @@
 const nextConfig = {
   reactStrictMode: true,
   experimental: {
-    serverComponentsExternalPackages: ["@electric-sql/pglite", "pg"],
+    serverComponentsExternalPackages: ["@electric-sql/pglite", "pg", "firebase-admin"],
   },
 };
 

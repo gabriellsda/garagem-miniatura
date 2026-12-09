@@ -30,3 +30,20 @@ env -u DATABASE_URL npm run dev
 ```
 
 O visualizador local é simulado (`Dev Viewer`). O app publicado usa o login real do Cursor.
+
+## Firestore e deploy no Firebase
+
+O marketplace usa **Cloud Firestore** quando roda no Firebase App Hosting (credencial padrão da Cloud Run) ou quando você define as secrets `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` e `FIREBASE_PRIVATE_KEY`. Sem isso, o app segue no Postgres/PGlite.
+
+1. Entre no Firebase (o agente precisa do login Google).
+2. Crie ou escolha um projeto e ative o Firestore (Enterprise ou Standard).
+3. O plano **Blaze** é obrigatório para App Hosting: https://console.firebase.google.com/project/_/overview?purchaseBillingPlan=metered
+4. Associe o projeto e faça o deploy:
+
+```bash
+npx -y firebase-tools@latest use --add
+npx -y firebase-tools@latest deploy --only firestore
+npx -y firebase-tools@latest deploy --only apphosting
+```
+
+As rules em `firestore.rules` recusam acesso do browser: só o servidor Next.js (Admin SDK) lê e grava, com a identidade do Cursor.

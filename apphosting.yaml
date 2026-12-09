@@ -1,0 +1,13 @@
+# Firebase App Hosting — Next.js SSR + Firestore (Admin SDK).
+# Requires the Blaze plan: https://console.firebase.google.com/project/_/overview?purchaseBillingPlan=metered
+runConfig:
+  cpu: 1
+  memoryMiB: 1024
+  minInstances: 0
+  maxInstances: 10
+  concurrency: 80
+env:
+  - variable: FIRESTORE_DISABLED
+    value: "0"
+    availability:
+      - RUNTIME
