@@ -362,7 +362,7 @@ export async function createOrder(buyer: Viewer, listing: Listing): Promise<Orde
     id,
     buyer.sub,
     "created",
-    "Pedido criado. O pagamento fica retido pelo intermediador até a confirmação da entrega. Taxa da pista: 7%.",
+    "Pedido criado. O pagamento fica retido pelo intermediador até a confirmação da entrega. Taxa da loja: 7%.",
   );
   const order = await getOrder(id);
   if (!order) throw new Error("Falha ao criar pedido.");
@@ -430,13 +430,13 @@ export async function confirmReceipt(order: Order, buyerId: string): Promise<Ord
   await sql(
     `insert into wallet_entries (id, owner_id, order_id, kind, amount_cents, note)
      values ($1,$2,$3,'fee',$4,$5)`,
-    [newId("wal"), "platform", order.id, order.fee_cents, `Taxa 7% Pista 164 · ${order.id}`],
+    [newId("wal"), "platform", order.id, order.fee_cents, `Taxa 7% Garagem Miniatura · ${order.id}`],
   );
   await addEvent(
     order.id,
     buyerId,
     "completed",
-    "Comprador confirmou o recebimento. Valor liberado para o vendedor (7% da transação para a pista).",
+    "Comprador confirmou o recebimento. Valor liberado para o vendedor (7% da transação para a loja).",
   );
   return getOrder(order.id);
 }
@@ -477,7 +477,7 @@ export async function resolveDispute(
     await sql(
       `insert into wallet_entries (id, owner_id, order_id, kind, amount_cents, note)
        values ($1,$2,$3,'fee',$4,$5)`,
-      [newId("wal"), "platform", order.id, order.fee_cents, `Taxa 7% Pista 164 · ${order.id}`],
+      [newId("wal"), "platform", order.id, order.fee_cents, `Taxa 7% Garagem Miniatura · ${order.id}`],
     );
     await addEvent(order.id, actorId, "resolved", `Pagamento liberado ao vendedor. ${note}`.trim());
   } else {

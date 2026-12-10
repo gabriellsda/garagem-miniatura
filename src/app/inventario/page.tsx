@@ -21,7 +21,7 @@ export default async function InventarioPage() {
         <h1 className="font-display text-5xl">Inventário</h1>
         <p className="mt-2 max-w-xl text-ink/70">
           Entrada quando a peça chega na garagem. Saída quando vende. Cada venda paga 7% para a
-          pista na liberação do pagamento.
+          loja na liberação do pagamento.
         </p>
       </header>
 

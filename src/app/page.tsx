@@ -1,5 +1,6 @@
 import { EscrowSteps } from "@/components/EscrowSteps";
 import { ListingCard } from "@/components/ListingCard";
+import { STORE_NAME } from "@/lib/brand";
 import { CONDITIONS, RARITIES } from "@/lib/catalog";
 import { listListings } from "@/lib/store";
 
@@ -18,13 +19,13 @@ export default async function Home({
     <div className="space-y-10">
       <section className="overflow-hidden rounded-md bg-asphalt px-6 py-8 text-cream sm:px-10">
         <div className="h-1 w-24 bg-lemon" />
-        <p className="mt-5 text-xs uppercase tracking-[0.28em] text-lemon">marketplace 1:64</p>
+        <p className="mt-5 text-xs uppercase tracking-[0.28em] text-lemon">{STORE_NAME}</p>
         <h1 className="mt-2 max-w-3xl font-display text-5xl leading-[0.9] sm:text-7xl">
-          Hot Wheels com intermediador de pagamento.
+          Miniaturas de carro com pagamento protegido.
         </h1>
         <p className="mt-4 max-w-xl text-cream/75">
-          Você paga, a Pista 164 segura o valor, o vendedor envia, você confirma. Cada transação
-          deixa 7% na pista. Estoque entra e sai no kardex. Catálogo abaixo mistura amostra e anúncios reais.
+          Você paga, a {STORE_NAME} segura o valor, o vendedor envia, você confirma. Cada transação
+          deixa 7% para a loja. Estoque entra e sai no kardex. Catálogo abaixo mistura amostra e anúncios reais.
         </p>
       </section>
 

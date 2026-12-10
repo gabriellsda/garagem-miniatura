@@ -425,7 +425,7 @@ export async function createOrder(buyer: Viewer, listing: Listing): Promise<Orde
     id,
     buyer.sub,
     "created",
-    "Pedido criado. O pagamento fica retido pelo intermediador até a confirmação da entrega. Taxa da pista: 7%.",
+    "Pedido criado. O pagamento fica retido pelo intermediador até a confirmação da entrega. Taxa da loja: 7%.",
   );
   const order = await getOrder(id);
   if (!order) throw new Error("Falha ao criar pedido.");
@@ -491,7 +491,7 @@ async function creditWallet(order: Order, note: string) {
       order_id: order.id,
       kind: "fee",
       amount_cents: order.fee_cents,
-      note: `Taxa 7% Pista 164 · ${order.id}`,
+      note: `Taxa 7% Garagem Miniatura · ${order.id}`,
       created_at: nowIso(),
     });
 }
@@ -512,7 +512,7 @@ export async function confirmReceipt(order: Order, buyerId: string): Promise<Ord
     order.id,
     buyerId,
     "completed",
-    "Comprador confirmou o recebimento. Valor liberado para o vendedor (7% da transação para a pista).",
+    "Comprador confirmou o recebimento. Valor liberado para o vendedor (7% da transação para a loja).",
   );
   return getOrder(order.id);
 }

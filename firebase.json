@@ -5,7 +5,7 @@
     "indexes": "firestore.indexes.json"
   },
   "apphosting": {
-    "backendId": "pista-164",
+    "backendId": "garagem-miniatura",
     "rootDir": "/",
     "ignore": [
       "node_modules",

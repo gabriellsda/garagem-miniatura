@@ -18,7 +18,7 @@ export default async function VendasPage() {
           Novo anúncio
         </Link>
       </div>
-      <OrderList orders={orders} empty="Nenhuma venda ainda. Publique uma peça para entrar na pista." />
+      <OrderList orders={orders} empty="Nenhuma venda ainda. Publique uma miniatura para entrar na garagem." />
       {listings.length > 0 ? (
         <p className="text-sm text-chrome">
           {listings.length} anúncio(s) ativo(s).{" "}

@@ -7,10 +7,10 @@ export function Header({ viewer }: { viewer: Viewer | null }) {
     <header className="sticky top-0 z-20 border-b border-black/10 bg-asphalt text-cream">
       <div className="h-1 w-full bg-lemon" />
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <Link href="/" className="flex items-end gap-2">
-          <span className="font-display text-4xl leading-none tracking-wide text-lemon">PISTA</span>
-          <span className="mb-1 rounded-sm bg-flame px-1.5 font-display text-lg leading-none text-cream">
-            164
+        <Link href="/" className="flex flex-col leading-none">
+          <span className="font-display text-3xl tracking-wide text-lemon sm:text-4xl">GARAGEM</span>
+          <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-cream/80">
+            Miniatura
           </span>
         </Link>
         <nav className="hidden items-center gap-5 text-sm text-cream/80 sm:flex">

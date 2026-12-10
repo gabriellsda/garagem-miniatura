@@ -1,8 +1,8 @@
-# Pista 164
+# Garagem Miniatura
 
 Marketplace brasileiro de Hot Wheels 1:64 com **intermediador de pagamento** (custódia).
 
-O comprador paga, o valor fica retido, o vendedor envia, o comprador confirma — só então o vendedor recebe, descontada a taxa da pista (7% de cada transação). Entrada e saída de estoque ficam no kardex em Inventário.
+O comprador paga, o valor fica retido, o vendedor envia, o comprador confirma — só então o vendedor recebe, descontada a taxa da loja (7% de cada transação). Entrada e saída de estoque ficam no kardex em Inventário.
 
 ## Como usar
 

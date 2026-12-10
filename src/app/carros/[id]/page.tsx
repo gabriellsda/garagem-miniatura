@@ -66,7 +66,7 @@ export default async function CarPage({ params }: { params: { id: string } }) {
               <dd>{listing.stock} un.</dd>
             </div>
             <div className="flex justify-between text-chrome">
-              <dt>Taxa da pista (7%)</dt>
+              <dt>Taxa da loja (7%)</dt>
               <dd>{brl(fee)}</dd>
             </div>
             <div className="flex justify-between text-chrome">
@@ -76,7 +76,7 @@ export default async function CarPage({ params }: { params: { id: string } }) {
           </dl>
 
           {listing.status !== "active" || listing.stock < 1 ? (
-            <p className="mt-6 text-sm text-flame">Esta peça já saiu da pista.</p>
+            <p className="mt-6 text-sm text-flame">Esta peça já saiu da garagem.</p>
           ) : isOwner ? (
             <p className="mt-6 text-sm">Este é o seu anúncio. Acompanhe em <Link className="underline" href="/vendas">Vendas</Link>.</p>
           ) : (

@@ -12,7 +12,7 @@ export default async function AdminPage() {
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-xs uppercase tracking-[0.24em] text-flame">mesa da pista</p>
+        <p className="text-xs uppercase tracking-[0.24em] text-flame">mesa da loja</p>
         <h1 className="font-display text-5xl">Disputas</h1>
         <p className="mt-2 text-ink/70">
           Libere o pagamento ao vendedor ou devolva o valor ao comprador. Só administradores da equipe.

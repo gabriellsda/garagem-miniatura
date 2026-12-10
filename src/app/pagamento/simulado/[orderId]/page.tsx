@@ -18,7 +18,7 @@ export default async function SimulatedPayPage({ params }: { params: { orderId: 
         Pagamento simulado — dados de amostra. Sem cobrança real neste ambiente.
       </div>
       <section className="cardboard rounded-md p-6">
-        <p className="text-xs uppercase tracking-[0.2em] text-chrome">intermediador pista 164</p>
+        <p className="text-xs uppercase tracking-[0.2em] text-chrome">intermediador garagem miniatura</p>
         <h1 className="mt-2 font-display text-4xl">Custódia do pedido</h1>
         <p className="mt-2 text-ink/70">{order.title_snapshot}</p>
         <div className="mt-4 font-display text-5xl text-flame">

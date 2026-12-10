@@ -58,14 +58,14 @@ export async function createCheckout(
   const body = {
     items: [
       {
-        title: `Pista 164 · ${order.title_snapshot}`.slice(0, 250),
+        title: `Garagem Miniatura · ${order.title_snapshot}`.slice(0, 250),
         quantity: 1,
         currency_id: "BRL",
         unit_price: Number(((order.price_cents + order.shipping_cents) / 100).toFixed(2)),
       },
     ],
     external_reference: order.id,
-    statement_descriptor: "PISTA164",
+    statement_descriptor: "GARAGEMMINI",
     auto_return: "approved",
     back_urls: {
       success: `${origin}/pagamento/retorno?order=${order.id}`,

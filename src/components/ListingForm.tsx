@@ -141,7 +141,7 @@ export function ListingForm({ defaultCity }: { defaultCity: string }) {
         <div className="text-xs uppercase tracking-widest text-chrome">prévia 1:64</div>
         <Diecast color={color} accent={accent} silhouette={silhouette} rarity={rarity} className="mt-2 h-28 w-full" />
         <p className="mt-3 text-sm text-ink/70">
-          Cada venda gera uma saída no estoque. A pista fica com 7% da transação na liberação.
+          Cada venda gera uma saída no estoque. A loja fica com 7% da transação na liberação.
         </p>
       </aside>
     </form>

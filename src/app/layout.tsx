@@ -3,6 +3,7 @@ import { Outfit, Teko } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
 import { Header } from "@/components/Header";
+import { STORE_NAME, STORE_TAGLINE } from "@/lib/brand";
 import { optionalViewer } from "@/lib/viewer";
 
 const outfit = Outfit({
@@ -17,9 +18,9 @@ const teko = Teko({
 });
 
 export const metadata: Metadata = {
-  title: "Pista 164 — marketplace de Hot Wheels",
+  title: `${STORE_NAME} — ${STORE_TAGLINE}`,
   description:
-    "Compre e venda Hot Wheels 1:64 com pagamento intermediado. O valor fica retido até a confirmação da entrega.",
+    "Compre e venda miniaturas de carro 1:64 com pagamento intermediado. O valor fica retido até a confirmação da entrega.",
 };
 
 export const dynamic = "force-dynamic";
@@ -34,7 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Header viewer={viewer} />
         <main className="mx-auto min-h-[calc(100vh-4rem)] w-full max-w-6xl px-4 pb-20 pt-8">{children}</main>
         <footer className="border-t border-black/10 px-4 py-6 text-center text-xs text-chrome">
-          Pista 164 · intermediador de pagamento · inventário entrada/saída · taxa 7% por transação
+          {STORE_NAME} · miniaturas de carro 1:64 · pagamento em custódia · taxa 7%
         </footer>
       </body>
     </html>
