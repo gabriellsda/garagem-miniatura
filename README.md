@@ -1,44 +1,51 @@
 # Garagem Miniatura
 
-Marketplace brasileiro de Hot Wheels 1:64 com **intermediador de pagamento** (custódia).
+Loja de **miniaturas de carro 1:64** com intermediador de pagamento.
 
-O comprador paga, o valor fica retido, o vendedor envia, o comprador confirma — só então o vendedor recebe, descontada a taxa da loja (7% de cada transação). Entrada e saída de estoque ficam no kardex em Inventário.
+O comprador paga, o valor fica retido, o vendedor envia, o comprador confirma. Só então o vendedor recebe, descontada a taxa da loja (**7%** de cada transação). Entrada e saída de estoque ficam no inventário.
 
-## Como usar
+## Stack
 
-1. Publique o app como **privado** ou **equipe** (o login vem do Cursor; cada pessoa compra e vende com a própria identidade).
-2. Para cobrança real, cadastre no Apps > App Secrets:
-   - `MERCADOPAGO_ACCESS_TOKEN` — access token de produção ou teste do [Mercado Pago](https://www.mercadopago.com.br/developers)
-   - `MERCADOPAGO_WEBHOOK_SECRET` — chave secreta do webhook (notificações de pagamento)
-3. Sem esses secrets, o checkout é **simulado** e o catálogo mistura anúncios de amostra. Nada é cobrado.
+- Next.js 14 (App Router) + TypeScript
+- Postgres em produção (Grok Build) ou PGlite no desenvolvimento
+- Cloud Firestore opcional no Firebase App Hosting
+- Identidade Cursor (app privado ou de equipe)
+- Mercado Pago no checkout real; simulado só em ambiente local
 
-Outros intermediadores possíveis no mesmo módulo (`src/lib/payments.ts`): PagSeguro ou Stripe Connect.
-
-## Fluxo
-
-1. Vendedor publica a miniatura.
-2. Comprador paga (Mercado Pago ou simulado). Status: **pago · em custódia**.
-3. Vendedor informa rastreio.
-4. Comprador confirma o recebimento → saldo na carteira do vendedor.
-5. Se houver problema, o comprador abre disputa e um admin da equipe decide: liberar ou reembolsar.
-
-## Local
+## Como rodar
 
 ```bash
 npm install
 env -u DATABASE_URL npm run dev
 ```
 
-O visualizador local é simulado (`Dev Viewer`). O app publicado usa o login real do Cursor.
+Abre em `http://127.0.0.1:3000`. O visualizador local é simulado (`Dev Viewer`). No app publicado, o login é o do Cursor.
 
-## Firestore e deploy no Firebase
+## Fluxo da loja
 
-O marketplace usa **Cloud Firestore** quando roda no Firebase App Hosting (credencial padrão da Cloud Run) ou quando você define as secrets `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` e `FIREBASE_PRIVATE_KEY`. Sem isso, o app segue no Postgres/PGlite.
+1. Vendedor anuncia a miniatura e dá entrada no estoque.
+2. Comprador paga (Mercado Pago ou simulado no local). Status: **pago · em custódia**.
+3. Vendedor informa o rastreio (saída de estoque na venda).
+4. Comprador confirma o recebimento → saldo na carteira.
+5. Disputa: só administrador da equipe libera o pagamento ou reembolsa.
 
-1. Entre no Firebase (o agente precisa do login Google).
-2. Crie ou escolha um projeto e ative o Firestore (Enterprise ou Standard).
-3. O plano **Blaze** é obrigatório para App Hosting: https://console.firebase.google.com/project/_/overview?purchaseBillingPlan=metered
-4. Associe o projeto e faça o deploy:
+## Secrets
+
+Cadastre em Apps > App Secrets, sem colar valor no chat:
+
+| Nome | Uso |
+| --- | --- |
+| `MERCADOPAGO_ACCESS_TOKEN` | Checkout real no [Mercado Pago Developers](https://www.mercadopago.com.br/developers) |
+| `MERCADOPAGO_WEBHOOK_SECRET` | Assinatura das notificações de pagamento |
+| `FIREBASE_PROJECT_ID` | Projeto Firebase, se for usar Firestore fora do App Hosting |
+| `FIREBASE_CLIENT_EMAIL` | Service account do Firebase |
+| `FIREBASE_PRIVATE_KEY` | Chave da service account |
+
+Sem Mercado Pago, o catálogo local usa dados de amostra e o checkout simulado. Nada é cobrado.
+
+## Firebase (opcional)
+
+No App Hosting o app usa Firestore com a credencial da Cloud Run. Plano Blaze: https://console.firebase.google.com/project/_/overview?purchaseBillingPlan=metered
 
 ```bash
 npx -y firebase-tools@latest use --add
@@ -46,4 +53,8 @@ npx -y firebase-tools@latest deploy --only firestore
 npx -y firebase-tools@latest deploy --only apphosting
 ```
 
-As rules em `firestore.rules` recusam acesso do browser: só o servidor Next.js (Admin SDK) lê e grava, com a identidade do Cursor.
+As rules recusam acesso do browser: só o servidor Next.js grava, com a identidade do Cursor.
+
+## Repositório
+
+Privado em Origin: `ovumtec-sda/garagem-miniatura`.
