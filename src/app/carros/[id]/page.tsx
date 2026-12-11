@@ -79,14 +79,23 @@ export default async function CarPage({ params }: { params: { id: string } }) {
             <p className="mt-6 text-sm text-flame">Esta peça já saiu da garagem.</p>
           ) : isOwner ? (
             <p className="mt-6 text-sm">Este é o seu anúncio. Acompanhe em <Link className="underline" href="/vendas">Vendas</Link>.</p>
-          ) : (
+          ) : viewer ? (
             <BuyButton listingId={listing.id} />
+          ) : (
+            <Link
+              href="/#catalogo"
+              className="mt-6 inline-flex w-full items-center justify-center bg-flame px-4 py-3 text-center text-sm font-semibold uppercase tracking-[0.16em] text-cream"
+            >
+              Ver o catálogo
+            </Link>
           )}
 
           <p className="mt-4 text-xs text-chrome">
             {paymentProviderReady()
               ? "Checkout via Mercado Pago. O valor permanece em custódia até a confirmação."
-              : "Pagamento simulado neste ambiente — dados de amostra. Com o token do Mercado Pago, o checkout real entra no lugar."}
+              : viewer
+                ? "Pagamento simulado neste ambiente — dados de amostra."
+                : "Pagamento protegido em custódia. O catálogo abaixo é de amostra até o checkout real."}
           </p>
         </div>
         <EscrowSteps />
