@@ -23,14 +23,32 @@ export default async function Home({
           </div>
           <div className="flex flex-wrap gap-2 text-[11px] font-semibold uppercase tracking-[0.14em]">
             <a
+              href="/"
+              className={`rounded-sm border px-2 py-1 ${
+                !searchParams.q
+                  ? "border-flame bg-flame text-cream"
+                  : "border-black/10 bg-white hover:border-flame hover:text-flame"
+              }`}
+            >
+              Todas
+            </a>
+            <a
               href="/?q=Hot+Wheels"
-              className="rounded-sm border border-black/10 bg-white px-2 py-1 hover:border-flame hover:text-flame"
+              className={`rounded-sm border px-2 py-1 ${
+                searchParams.q === "Hot Wheels"
+                  ? "border-flame bg-flame text-cream"
+                  : "border-black/10 bg-white hover:border-flame hover:text-flame"
+              }`}
             >
               Hot Wheels
             </a>
             <a
               href="/?q=Matchbox"
-              className="rounded-sm border border-black/10 bg-white px-2 py-1 hover:border-flame hover:text-flame"
+              className={`rounded-sm border px-2 py-1 ${
+                searchParams.q === "Matchbox"
+                  ? "border-flame bg-flame text-cream"
+                  : "border-black/10 bg-white hover:border-flame hover:text-flame"
+              }`}
             >
               Matchbox
             </a>
