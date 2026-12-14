@@ -3,7 +3,7 @@ import { Outfit, Teko } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
 import { Header } from "@/components/Header";
-import { STORE_NAME, STORE_TAGLINE } from "@/lib/brand";
+import { STORE_NAME } from "@/lib/brand";
 import { optionalViewer } from "@/lib/viewer";
 
 const outfit = Outfit({
@@ -18,9 +18,22 @@ const teko = Teko({
 });
 
 export const metadata: Metadata = {
-  title: `${STORE_NAME} — ${STORE_TAGLINE}`,
+  title: `${STORE_NAME} — Hot Wheels e Matchbox 1:64`,
   description:
-    "Compre e venda miniaturas de carro 1:64 com pagamento intermediado. O valor fica retido até a confirmação da entrega.",
+    "Miniaturas 1:64 de Hot Wheels, Matchbox e premium com pagamento protegido. Veja o catálogo da Garagem Miniatura.",
+  openGraph: {
+    title: `${STORE_NAME} — Hot Wheels e Matchbox 1:64`,
+    description:
+      "Miniaturas 1:64 de Hot Wheels, Matchbox e premium com pagamento protegido. Veja o catálogo.",
+    locale: "pt_BR",
+    type: "website",
+    siteName: STORE_NAME,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${STORE_NAME} — Hot Wheels e Matchbox 1:64`,
+    description: "Catálogo 1:64 com pagamento protegido. Hot Wheels, Matchbox e premium.",
+  },
 };
 
 export const dynamic = "force-dynamic";

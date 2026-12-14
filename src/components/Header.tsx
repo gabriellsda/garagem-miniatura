@@ -13,38 +13,55 @@ export function Header({ viewer }: { viewer: Viewer | null }) {
             Miniatura
           </span>
         </Link>
-        <nav className="hidden items-center gap-5 text-sm text-cream/80 sm:flex">
-          <Link href="/" className="hover:text-lemon">
-            Catálogo
-          </Link>
-          <Link href="/vender" className="hover:text-lemon">
-            Vender
-          </Link>
-          <Link href="/pedidos" className="hover:text-lemon">
-            Pedidos
-          </Link>
-          <Link href="/vendas" className="hover:text-lemon">
-            Vendas
-          </Link>
-          <Link href="/carteira" className="hover:text-lemon">
-            Carteira
-          </Link>
-          <Link href="/inventario" className="hover:text-lemon">
-            Inventário
-          </Link>
-          {viewer && canModerate(viewer) ? (
-            <Link href="/admin" className="hover:text-lemon">
-              Disputas
+        {viewer ? (
+          <nav className="hidden items-center gap-5 text-sm text-cream/80 sm:flex">
+            <Link href="/#catalogo" className="hover:text-lemon">
+              Catálogo
             </Link>
-          ) : null}
-        </nav>
+            <Link href="/vender" className="hover:text-lemon">
+              Vender
+            </Link>
+            <Link href="/pedidos" className="hover:text-lemon">
+              Pedidos
+            </Link>
+            <Link href="/vendas" className="hover:text-lemon">
+              Vendas
+            </Link>
+            <Link href="/carteira" className="hover:text-lemon">
+              Carteira
+            </Link>
+            <Link href="/inventario" className="hover:text-lemon">
+              Inventário
+            </Link>
+            {canModerate(viewer) ? (
+              <Link href="/admin" className="hover:text-lemon">
+                Disputas
+              </Link>
+            ) : null}
+          </nav>
+        ) : (
+          <nav className="hidden items-center gap-5 text-sm text-cream/80 sm:flex">
+            <Link href="/#catalogo" className="hover:text-lemon">
+              Catálogo
+            </Link>
+            <Link href="/#como" className="hover:text-lemon">
+              Como funciona
+            </Link>
+          </nav>
+        )}
         <nav className="flex flex-wrap justify-end gap-x-3 gap-y-1 text-[11px] uppercase tracking-widest text-cream/80 sm:hidden">
-          <Link href="/">Catálogo</Link>
-          <Link href="/vender">Vender</Link>
-          <Link href="/pedidos">Pedidos</Link>
-          <Link href="/vendas">Vendas</Link>
-          <Link href="/carteira">Carteira</Link>
-          <Link href="/inventario">Inventário</Link>
+          <Link href="/#catalogo">Catálogo</Link>
+          {viewer ? (
+            <>
+              <Link href="/vender">Vender</Link>
+              <Link href="/pedidos">Pedidos</Link>
+              <Link href="/vendas">Vendas</Link>
+              <Link href="/carteira">Carteira</Link>
+              <Link href="/inventario">Inventário</Link>
+            </>
+          ) : (
+            <Link href="/#como">Como funciona</Link>
+          )}
         </nav>
         <div className="text-right text-xs text-cream/70">
           {viewer ? (
@@ -53,7 +70,9 @@ export function Header({ viewer }: { viewer: Viewer | null }) {
               {viewer.simulated ? <div>visualizador simulado</div> : null}
             </>
           ) : (
-            <div>entre pelo Cursor para comprar</div>
+            <Link href="/#catalogo" className="uppercase tracking-widest text-lemon hover:underline">
+              Ver catálogo
+            </Link>
           )}
         </div>
       </div>
