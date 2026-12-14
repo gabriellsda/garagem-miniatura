@@ -1,6 +1,6 @@
-import { readdir, readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
+import { SQL_MIGRATIONS } from "./sql-migrations";
 
 const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
 const cache = globalThis as unknown as {
@@ -32,14 +32,10 @@ async function startLocal(): Promise<PGlite> {
         (r) => r.name,
       ),
     );
-    const files = (await readdir("migrations").catch(() => []))
-      .filter((f) => f.endsWith(".sql"))
-      .sort();
-    for (const file of files.filter((f) => !done.has(f))) {
-      const migration = await readFile(`migrations/${file}`, "utf8");
+    for (const file of SQL_MIGRATIONS.filter((item) => !done.has(item.name))) {
       await db.transaction(async (tx) => {
-        await tx.exec(migration);
-        await tx.query("insert into schema_migrations (name) values ($1)", [file]);
+        await tx.exec(file.sql);
+        await tx.query("insert into schema_migrations (name) values ($1)", [file.name]);
       });
     }
     return db;

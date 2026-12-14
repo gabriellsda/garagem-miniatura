@@ -3,16 +3,21 @@ import { getFirestore, type Firestore } from "firebase-admin/firestore";
 
 const cache = globalThis as unknown as { pistaFirestore?: Firestore };
 
+function hasServiceAccountCreds(): boolean {
+  if (process.env.FIREBASE_SERVICE_ACCOUNT?.trim()) return true;
+  return Boolean(
+    process.env.FIREBASE_PRIVATE_KEY?.trim() &&
+      process.env.FIREBASE_CLIENT_EMAIL?.trim() &&
+      process.env.FIREBASE_PROJECT_ID?.trim(),
+  );
+}
+
 export function useFirestore(): boolean {
   if (process.env.FIRESTORE_DISABLED === "1") return false;
-  if (process.env.FIREBASE_SERVICE_ACCOUNT?.trim()) return true;
-  if (
-    process.env.FIREBASE_PRIVATE_KEY?.trim() &&
-    process.env.FIREBASE_CLIENT_EMAIL?.trim() &&
-    process.env.FIREBASE_PROJECT_ID?.trim()
-  ) {
-    return true;
-  }
+  if (hasServiceAccountCreds()) return true;
+  // Cloud Run / App Hosting have ADC. Vercel does not — a lone GCLOUD_PROJECT
+  // would call applicationDefault() and 500 the landing page.
+  if (process.env.VERCEL) return false;
   return Boolean(process.env.K_SERVICE?.trim() || process.env.GCLOUD_PROJECT?.trim());
 }
 
@@ -34,6 +39,8 @@ export function firestore(): Firestore {
           privateKey: process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, "\n"),
         }),
       });
+    } else if (process.env.VERCEL) {
+      throw new Error("Firestore admin credentials are not configured on Vercel.");
     } else {
       initializeApp({
         credential: applicationDefault(),

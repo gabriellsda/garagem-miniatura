@@ -1,16 +1,32 @@
 import { useFirestore } from "./firebase-admin";
 import * as firestoreStore from "./store-firestore";
+import * as sampleStore from "./store-sample";
 import * as sqlStore from "./store-sql";
 
 function impl() {
-  return useFirestore() ? firestoreStore : sqlStore;
+  if (useFirestore()) return firestoreStore;
+  if (process.env.DATABASE_URL?.trim()) return sqlStore;
+  if (process.env.VERCEL) return sampleStore;
+  return sqlStore;
 }
 
 export const ensureSeeded: typeof sqlStore.ensureSeeded = (...args) => impl().ensureSeeded(...args);
 export const ensureInventory: typeof sqlStore.ensureInventory = (...args) => impl().ensureInventory(...args);
 export const upsertProfile: typeof sqlStore.upsertProfile = (...args) => impl().upsertProfile(...args);
-export const listListings: typeof sqlStore.listListings = (...args) => impl().listListings(...args);
-export const getListing: typeof sqlStore.getListing = (...args) => impl().getListing(...args);
+export const listListings: typeof sqlStore.listListings = async (...args) => {
+  try {
+    return await impl().listListings(...args);
+  } catch {
+    return sampleStore.listListings(...args);
+  }
+};
+export const getListing: typeof sqlStore.getListing = async (...args) => {
+  try {
+    return await impl().getListing(...args);
+  } catch {
+    return sampleStore.getListing(...args);
+  }
+};
 export const createListing: typeof sqlStore.createListing = (...args) => impl().createListing(...args);
 export const getOrder: typeof sqlStore.getOrder = (...args) => impl().getOrder(...args);
 export const listOrdersFor: typeof sqlStore.listOrdersFor = (...args) => impl().listOrdersFor(...args);
