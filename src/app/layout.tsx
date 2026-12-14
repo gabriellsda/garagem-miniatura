@@ -46,9 +46,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="pt-BR">
       <body className={`${outfit.variable} ${teko.variable} font-sans antialiased`}>
         <Header viewer={viewer} />
-        <main className="mx-auto min-h-[calc(100vh-4rem)] w-full max-w-6xl px-4 pb-20 pt-8">{children}</main>
-        <footer className="border-t border-black/10 px-4 py-6 text-center text-xs text-chrome">
-          {STORE_NAME} · miniaturas de carro 1:64 · pagamento em custódia · taxa 7%
+        <main className="mx-auto min-h-[calc(100vh-4rem)] w-full max-w-6xl px-4 pb-16 pt-6">{children}</main>
+        <footer className="border-t border-black/10 px-4 py-4 text-center text-xs text-chrome">
+          {STORE_NAME} · 1:64
         </footer>
       </body>
     </html>

@@ -21,25 +21,21 @@ export function ListingCard({ listing }: { listing: Listing }) {
           accent={listing.accent}
           silhouette={listing.silhouette}
           rarity={listing.rarity}
-          className="h-28 w-full"
+          className="h-24 w-full"
         />
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <div className="text-[11px] uppercase tracking-[0.16em] text-chrome">
+      <div className="flex flex-1 flex-col gap-1 p-3">
+        <div className="text-[10px] uppercase tracking-[0.14em] text-chrome">
           {listing.series} · {listing.year}
         </div>
-        <h2 className="font-display text-2xl leading-none">{listing.title}</h2>
-        <div className="mt-auto flex items-end justify-between pt-3">
+        <h2 className="font-display text-xl leading-none">{listing.title}</h2>
+        <div className="mt-auto flex items-end justify-between gap-2 pt-3">
           <div>
             <div className="font-display text-3xl leading-none text-flame">{brl(listing.price_cents)}</div>
-            <div className="text-xs text-chrome">
-              {labelOf(CONDITIONS, listing.condition)}
-              {listing.seller_city ? ` · ${listing.seller_city}` : ""}
-              {` · ${listing.stock} un.`}
-            </div>
+            <div className="text-[11px] text-chrome">{labelOf(CONDITIONS, listing.condition)}</div>
           </div>
-          <span className="text-xs uppercase tracking-widest text-ink/50 group-hover:text-flame">
-            ver peça
+          <span className="bg-flame px-3 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-cream group-hover:bg-asphalt group-hover:text-lemon">
+            Comprar
           </span>
         </div>
       </div>

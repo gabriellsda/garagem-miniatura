@@ -44,9 +44,6 @@ export function Header({ viewer }: { viewer: Viewer | null }) {
             <Link href="/#catalogo" className="hover:text-lemon">
               Catálogo
             </Link>
-            <Link href="/#como" className="hover:text-lemon">
-              Como funciona
-            </Link>
           </nav>
         )}
         <nav className="flex flex-wrap justify-end gap-x-3 gap-y-1 text-[11px] uppercase tracking-widest text-cream/80 sm:hidden">
@@ -59,9 +56,7 @@ export function Header({ viewer }: { viewer: Viewer | null }) {
               <Link href="/carteira">Carteira</Link>
               <Link href="/inventario">Inventário</Link>
             </>
-          ) : (
-            <Link href="/#como">Como funciona</Link>
-          )}
+          ) : null}
         </nav>
         <div className="text-right text-xs text-cream/70">
           {viewer ? (
@@ -70,9 +65,7 @@ export function Header({ viewer }: { viewer: Viewer | null }) {
               {viewer.simulated ? <div>visualizador simulado</div> : null}
             </>
           ) : (
-            <Link href="/#catalogo" className="uppercase tracking-widest text-lemon hover:underline">
-              Ver catálogo
-            </Link>
+            <span className="uppercase tracking-widest text-lemon">Hot Wheels · Matchbox</span>
           )}
         </div>
       </div>
