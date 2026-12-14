@@ -43,17 +43,16 @@ Cadastre em Apps > App Secrets, sem colar valor no chat:
 
 Sem Mercado Pago, o catálogo local usa dados de amostra e o checkout simulado. Nada é cobrado.
 
-## Firebase (opcional)
+## Firebase (conta do Gabriel)
 
-No App Hosting o app usa Firestore com a credencial da Cloud Run. Plano Blaze: https://console.firebase.google.com/project/_/overview?purchaseBillingPlan=metered
+O repo aponta para o projeto Firebase `garagem-miniatura`. Abra o console na **sua** conta (não a do sócio):
 
-```bash
-npx -y firebase-tools@latest use --add
-npx -y firebase-tools@latest deploy --only firestore
-npx -y firebase-tools@latest deploy --only apphosting
-```
+1. Open [console.firebase.google.com](https://console.firebase.google.com/) signed in as Gabriel.
+2. Click **Add project** (or select it if it already exists) and name it **Garagem Miniatura** / id `garagem-miniatura`.
+3. Upgrade to **Blaze** if App Hosting asks: [billing](https://console.firebase.google.com/project/_/overview?purchaseBillingPlan=metered).
+4. Click **Build → Firestore Database → Create database**, then **Build → App Hosting** and connect `gabriellsda/garagem-miniatura`.
 
-As rules recusam acesso do browser: só o servidor Next.js grava, com a identidade do Cursor.
+As rules recusam acesso do browser: só o servidor Next.js grava. Do not paste service-account keys in chat.
 
 ## Vercel
 
@@ -62,7 +61,7 @@ Next.js is detected from this repo. Import the existing GitHub repository (do no
 1. Open [vercel.com/new](https://vercel.com/new) while signed in to Vercel with the GitHub account that owns `gabriellsda/garagem-miniatura`.
 2. Click **Import Git Repository**.
 3. Choose **gabriellsda/garagem-miniatura** (install the Vercel GitHub App if asked, then **Authorize** / **Install**).
-4. Leave Framework Preset as **Next.js**, then click **Deploy**. Skip Mercado Pago and Firebase env vars; sample catalog is enough.
+4. Leave Framework Preset as **Next.js**, then click **Deploy**. Sample catalog is enough for the partner demo. Mercado Pago env names later, if checkout: `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET` — set in the Vercel project, never in chat.
 
 Origin remains the source of truth: `ovumtec-sda/garagem-miniatura`.
 
