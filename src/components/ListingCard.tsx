@@ -29,6 +29,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
           {listing.series} · {listing.year}
         </div>
         <h2 className="font-display text-xl leading-none">{listing.title}</h2>
+        <div className="text-xs font-semibold text-ink">{listing.seller_name ?? "Colecionador"}</div>
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
           <div>
             <div className="font-display text-3xl leading-none text-flame">{brl(listing.price_cents)}</div>
