@@ -1,11 +1,28 @@
 export const SAMPLE_SELLERS = [
-  { id: "seller_schubert", name: "Schubert", email: "schubert@sample.pista164", city: "Belém, PA" },
-  { id: "seller_addario", name: "Addario", email: "addario@sample.pista164", city: "Belém, PA" },
+  {
+    id: "seller_schubert",
+    name: "Schubert",
+    email: "schubert@sample.pista164",
+    city: "Belém, PA",
+    contact: "(91) 99111-1640",
+    since: "2021",
+    about: "Vitrine 1:64 em Belém. RLC e Treasure Hunt com foto da cartela no chat do pedido.",
+  },
+  {
+    id: "seller_addario",
+    name: "Addario",
+    email: "addario@sample.pista164",
+    city: "Ananindeua, PA",
+    contact: "(91) 99222-1640",
+    since: "2023",
+    about: "Matchbox e Premium com envio no mesmo dia útil. Peças de prateleira e lacrados.",
+  },
 ];
 
 export const SAMPLE_CARS = [
   {
     id: "car_twin_mill_rlc",
+    family: "twin_mill",
     title: "Twin Mill — Red Line Club",
     series: "Hot Wheels · RLC Exclusive 2023",
     year: 2023,
@@ -18,6 +35,22 @@ export const SAMPLE_CARS = [
       "Twin Mill RLC lacrado, cartela reta, blister cristalino. Edição numerada, sem resticker. Envio com envelope bolha rígido e trava de blister.",
     priceCents: 48900,
     shippingCents: 2800,
+  },
+  {
+    id: "car_twin_mill_main",
+    family: "twin_mill",
+    title: "Twin Mill",
+    series: "Hot Wheels · Mainline",
+    year: 2024,
+    condition: "lacrado",
+    rarity: "mainline",
+    silhouette: "muscle",
+    color: "#c1121f",
+    accent: "#111111",
+    description:
+      "Twin Mill mainline lacrado, cartela reta. Mesmo carro da linha RLC, série de prateleira.",
+    priceCents: 3900,
+    shippingCents: 1600,
   },
   {
     id: "car_r34_premium",
@@ -262,16 +295,52 @@ function offerStock(carId: string, sellerId: string): number {
   return 4 + (n % 3);
 }
 
+const LOCATIONS = ["Gaveta A1", "Binder 3", "Cofre", "Prateleira 2", "Caixa RLC"];
+
 export const SAMPLE_LISTINGS = SAMPLE_CARS.flatMap((car) =>
   SAMPLE_SELLERS.map((seller) => ({
     ...car,
     id: `${car.id}__${seller.id}`,
     productId: car.id,
+    family: "family" in car && typeof car.family === "string" ? car.family : car.id,
     sellerId: seller.id,
     priceCents: offerPrice(car.priceCents, seller.id),
     shippingCents: offerShipping(car.shippingCents, seller.id),
     stock: offerStock(car.id, seller.id),
+    costCents: Math.round((offerPrice(car.priceCents, seller.id) * 0.62) / 100) * 100,
+    location: LOCATIONS[car.id.length % LOCATIONS.length],
   })),
+);
+
+export const SAMPLE_REVIEWS = [
+  {
+    id: "rev_schubert_1",
+    seller_id: "seller_schubert",
+    author: "Marina Costa",
+    rating: 5,
+    text: "Twin Mill chegou lacrado, cartela reta. Schubert embalou com trava de blister.",
+    created_at: "2026-03-12T14:00:00.000Z",
+  },
+  {
+    id: "rev_schubert_2",
+    seller_id: "seller_schubert",
+    author: "Paulo Nunes",
+    rating: 4,
+    text: "Peça boa, prazo de Belém para Ananindeua bateu o que estava no pedido.",
+    created_at: "2026-05-02T11:00:00.000Z",
+  },
+  {
+    id: "rev_addario_1",
+    seller_id: "seller_addario",
+    author: "Lívia Ramos",
+    rating: 5,
+    text: "Matchbox Scrambler lacrado. Addario respondeu rápido e enviou no mesmo dia.",
+    created_at: "2026-04-20T16:30:00.000Z",
+  },
+];
+
+export const SAMPLE_SERIES = [...new Set(SAMPLE_CARS.map((car) => car.series))].sort((a, b) =>
+  a.localeCompare(b),
 );
 
 export const MARKETPLACE_MARKER_LISTING_ID = SAMPLE_LISTINGS[0]?.id ?? "car_twin_mill_rlc__seller_schubert";

@@ -149,6 +149,10 @@ export async function listListings(filters: {
   rarity?: string;
   condition?: string;
   sellerId?: string;
+  series?: string;
+  city?: string;
+  minCents?: number;
+  maxCents?: number;
 }): Promise<Listing[]> {
   await ensureInventory();
   const clauses = ["l.status = 'active'", "l.stock > 0"];
@@ -172,7 +176,11 @@ export async function listListings(filters: {
     params.push(filters.condition);
     clauses.push(`l.condition = $${params.length}`);
   }
-  return sql<Listing>(
+  if (filters.series) {
+    params.push(filters.series);
+    clauses.push(`l.series = $${params.length}`);
+  }
+  const rows = await sql<Listing>(
     `select l.*, p.display_name as seller_name, p.city as seller_city
      from listings l
      left join profiles p on p.id = l.seller_id
@@ -181,6 +189,12 @@ export async function listListings(filters: {
      limit 80`,
     params,
   );
+  return rows.filter((listing) => {
+    if (filters.city && (listing.seller_city ?? "") !== filters.city) return false;
+    if (typeof filters.minCents === "number" && listing.price_cents < filters.minCents) return false;
+    if (typeof filters.maxCents === "number" && listing.price_cents > filters.maxCents) return false;
+    return true;
+  });
 }
 
 export async function getListing(id: string): Promise<Listing | null> {
@@ -573,6 +587,7 @@ export async function addStock(
   listingId: string,
   quantity: number,
   note: string,
+  _reason?: string,
 ): Promise<Listing> {
   const qty = Math.floor(quantity);
   if (qty < 1 || qty > 99) throw new Error("Quantidade de entrada entre 1 e 99.");
@@ -601,7 +616,7 @@ export async function addStock(
 export async function updateOffer(
   sellerId: string,
   listingId: string,
-  input: { priceCents: number; stock: number },
+  input: { priceCents: number; stock: number; costCents?: number; location?: string },
 ): Promise<Listing> {
   const updated = await sql(
     `update listings
@@ -644,10 +659,21 @@ export async function inventorySummary(sellerId: string) {
     [sellerId],
   );
   const map = Object.fromEntries(totals.map((row) => [row.kind, Number(row.total)]));
+  const money = await sql<{ cost: string; sale: string; low: string }>(
+    `select
+       coalesce(sum(stock * coalesce(cost_cents, 0)), 0)::text as cost,
+       coalesce(sum(stock * price_cents), 0)::text as sale,
+       coalesce(sum(case when stock <= 1 then 1 else 0 end), 0)::text as low
+     from listings where seller_id = $1`,
+    [sellerId],
+  );
   return {
     onHand: Number(onHand[0]?.total ?? 0),
     entradas: map.entrada ?? 0,
     saidas: map.saida ?? 0,
+    costCents: Number(money[0]?.cost ?? 0),
+    saleCents: Number(money[0]?.sale ?? 0),
+    low: Number(money[0]?.low ?? 0),
   };
 }
 
@@ -659,3 +685,20 @@ export async function platformRevenueCents(): Promise<number> {
   );
   return Number(rows[0]?.total ?? 0);
 }
+
+export {
+  checkoutCart,
+  payCheckout,
+  getOrdersByCode,
+  listAllOrders,
+  updateShipment,
+  recordMovement,
+  listReviews,
+  addReview,
+  reviewSummary,
+  findAccount,
+  getAccount,
+  signIn,
+  signUp,
+  sellerMeta,
+} from "./store-sample";

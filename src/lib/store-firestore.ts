@@ -30,6 +30,9 @@ function listingFrom(id: string, data: DocumentData, extra?: Partial<Listing>): 
     status: String(data.status ?? "active"),
     sample: Boolean(data.sample),
     created_at: String(data.created_at ?? nowIso()),
+    cost_cents: Number(data.cost_cents ?? 0),
+    location: String(data.location ?? ""),
+    family: String(data.family ?? id),
     ...extra,
   };
 }
@@ -228,6 +231,10 @@ export async function listListings(filters: {
   rarity?: string;
   condition?: string;
   sellerId?: string;
+  series?: string;
+  city?: string;
+  minCents?: number;
+  maxCents?: number;
 }): Promise<Listing[]> {
   await ensureInventory();
   let query: Query = firestore().collection("listings");
@@ -250,6 +257,10 @@ export async function listListings(filters: {
   }
   if (filters.rarity) rows = rows.filter((row) => row.rarity === filters.rarity);
   if (filters.condition) rows = rows.filter((row) => row.condition === filters.condition);
+  if (filters.series) rows = rows.filter((row) => row.series === filters.series);
+  if (filters.city) rows = rows.filter((row) => (row.seller_city ?? "") === filters.city);
+  if (typeof filters.minCents === "number") rows = rows.filter((row) => row.price_cents >= filters.minCents!);
+  if (typeof filters.maxCents === "number") rows = rows.filter((row) => row.price_cents <= filters.maxCents!);
   const decorated = await Promise.all(rows.slice(0, 80).map(decorateListing));
   return decorated;
 }
@@ -636,7 +647,13 @@ export async function walletFor(ownerId: string) {
   return { availableCents, heldCents, entries: entries.slice(0, 40) };
 }
 
-export async function addStock(sellerId: string, listingId: string, quantity: number, note: string): Promise<Listing> {
+export async function addStock(
+  sellerId: string,
+  listingId: string,
+  quantity: number,
+  note: string,
+  _reason?: string,
+): Promise<Listing> {
   const qty = Math.floor(quantity);
   if (qty < 1 || qty > 99) throw new Error("Quantidade de entrada entre 1 e 99.");
   const listingRef = firestore().collection("listings").doc(listingId);
@@ -667,7 +684,7 @@ export async function addStock(sellerId: string, listingId: string, quantity: nu
 export async function updateOffer(
   sellerId: string,
   listingId: string,
-  input: { priceCents: number; stock: number },
+  input: { priceCents: number; stock: number; costCents?: number; location?: string },
 ): Promise<Listing> {
   const listingRef = firestore().collection("listings").doc(listingId);
   await firestore().runTransaction(async (tx) => {
@@ -726,10 +743,36 @@ export async function inventorySummary(sellerId: string) {
     if (doc.data().kind === "saida") saidas += qty;
     else entradas += qty;
   }
-  return { onHand, entradas, saidas };
+  let costCents = 0;
+  let saleCents = 0;
+  let low = 0;
+  for (const doc of listings.docs) {
+    const stock = Number(doc.data().stock ?? 0);
+    costCents += stock * Number(doc.data().cost_cents ?? 0);
+    saleCents += stock * Number(doc.data().price_cents ?? 0);
+    if (stock <= 1) low += 1;
+  }
+  return { onHand, entradas, saidas, costCents, saleCents, low };
 }
 
 export async function platformRevenueCents(): Promise<number> {
   const snap = await firestore().collection("wallet_entries").where("owner_id", "==", "platform").get();
   return snap.docs.reduce((sum, doc) => sum + Number(doc.data().amount_cents ?? 0), 0);
 }
+
+export {
+  checkoutCart,
+  payCheckout,
+  getOrdersByCode,
+  listAllOrders,
+  updateShipment,
+  recordMovement,
+  listReviews,
+  addReview,
+  reviewSummary,
+  findAccount,
+  getAccount,
+  signIn,
+  signUp,
+  sellerMeta,
+} from "./store-sample";

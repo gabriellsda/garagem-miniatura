@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BuyButton } from "@/components/BuyButton";
+import { AddToCart } from "@/components/AddToCart";
 import { brl } from "@/lib/money";
 import type { SellerOffer } from "@/lib/products";
 
@@ -34,11 +34,7 @@ export function SellerOffers({
                 {offer.stock} un.
               </div>
             </div>
-            {offer.stock < 1 ? (
-              <span className="text-[11px] uppercase tracking-widest text-chrome">esgotado</span>
-            ) : (
-              <BuyButton listingId={offer.listingId} compact />
-            )}
+            <AddToCart listingId={offer.listingId} stock={offer.stock} compact />
           </div>
         </li>
       ))}

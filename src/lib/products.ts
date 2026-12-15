@@ -25,6 +25,7 @@ export type Product = {
   sample: boolean;
   price_cents: number;
   offers: SellerOffer[];
+  family: string;
 };
 
 export function productIdOf(listingId: string): string {
@@ -52,6 +53,7 @@ export function listingsToProducts(listings: Listing[]): Product[] {
         sample: listing.sample,
         price_cents: listing.price_cents,
         offers: [],
+        family: listing.family || id,
       };
       map.set(id, product);
     }

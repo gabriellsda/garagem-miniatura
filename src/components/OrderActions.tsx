@@ -35,7 +35,7 @@ export function OrderActions({ orderId, role, status }: Props) {
 
   return (
     <div className="space-y-4">
-      {role === "seller" && status === "held" ? (
+      {role === "seller" && (status === "held" || status === "packing") ? (
         <form
           className="space-y-3"
           onSubmit={(event) => {

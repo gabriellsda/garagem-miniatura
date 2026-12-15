@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CartNav } from "@/components/CartClient";
 import type { Viewer } from "@/lib/viewer";
 import { canModerate } from "@/lib/viewer";
 
@@ -20,6 +21,10 @@ export function Header({ viewer }: { viewer: Viewer | null }) {
             </Link>
             <Link href="/lojas" className="hover:text-lemon">
               Lojas
+            </Link>
+            <CartNav />
+            <Link href="/envios" className="hover:text-lemon">
+              Envios
             </Link>
             <Link href="/minha-loja" className="hover:text-lemon">
               Minha loja
@@ -53,6 +58,10 @@ export function Header({ viewer }: { viewer: Viewer | null }) {
             <Link href="/lojas" className="hover:text-lemon">
               Lojas
             </Link>
+            <CartNav />
+            <Link href="/entrar" className="hover:text-lemon">
+              Entrar
+            </Link>
             <Link href="/minha-loja" className="hover:text-lemon">
               Minha loja
             </Link>
@@ -61,6 +70,8 @@ export function Header({ viewer }: { viewer: Viewer | null }) {
         <nav className="flex flex-wrap justify-end gap-x-3 gap-y-1 text-[11px] uppercase tracking-widest text-cream/80 sm:hidden">
           <Link href="/#catalogo">Catálogo</Link>
           <Link href="/lojas">Lojas</Link>
+          <CartNav />
+          <Link href="/entrar">Entrar</Link>
           <Link href="/minha-loja">Minha loja</Link>
           {viewer ? (
             <>

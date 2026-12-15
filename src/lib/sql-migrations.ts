@@ -101,4 +101,20 @@ create index if not exists inventory_seller_idx on inventory_movements (seller_i
 create index if not exists inventory_listing_idx on inventory_movements (listing_id, created_at desc);
 `,
   },
+  {
+    name: "003_market.sql",
+    sql: `
+alter table listings add column if not exists cost_cents integer not null default 0;
+alter table listings add column if not exists location text not null default '';
+alter table listings add column if not exists family text not null default '';
+alter table inventory_movements add column if not exists reason text not null default 'outro';
+alter table orders add column if not exists public_code text;
+alter table orders add column if not exists quantity integer not null default 1;
+alter table orders add column if not exists address text;
+alter table orders add column if not exists expected_date text;
+alter table orders add column if not exists buyer_contact text;
+alter table orders add column if not exists buyer_city text;
+alter table orders add column if not exists stock_held boolean not null default false;
+`,
+  },
 ];

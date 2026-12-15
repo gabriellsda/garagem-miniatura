@@ -54,6 +54,9 @@ export type Listing = {
   created_at: string;
   seller_name?: string;
   seller_city?: string;
+  cost_cents?: number;
+  location?: string;
+  family?: string;
 };
 
 export type InventoryMovement = {
@@ -61,10 +64,11 @@ export type InventoryMovement = {
   listing_id: string;
   seller_id: string;
   order_id: string | null;
-  kind: "entrada" | "saida";
+  kind: "entrada" | "saida" | "ajuste";
   quantity: number;
   balance_after: number;
   note: string;
+  reason?: string;
   created_at: string;
   listing_title?: string;
 };
@@ -96,6 +100,13 @@ export type Order = {
   listing_year?: number;
   buyer_name?: string;
   seller_name?: string;
+  public_code?: string | null;
+  quantity?: number;
+  address?: string | null;
+  expected_date?: string | null;
+  buyer_contact?: string | null;
+  buyer_city?: string | null;
+  stock_held?: boolean;
 };
 
 export type OrderEvent = {
@@ -109,9 +120,12 @@ export type OrderEvent = {
 
 export const ORDER_STATUS_LABEL: Record<string, string> = {
   pending_payment: "Aguardando pagamento",
-  held: "Pago · em custódia",
-  shipped: "Enviado",
-  completed: "Concluído",
+  packing: "A separar",
+  held: "Pago · a separar",
+  shipped: "Postado",
+  in_transit: "Em trânsito",
+  completed: "Entregue",
+  problem: "Problema",
   disputed: "Em disputa",
   refunded: "Reembolsado",
   cancelled: "Cancelado",

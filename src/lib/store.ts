@@ -8,14 +8,13 @@ import * as sqlStore from "./store-sql";
 function impl() {
   if (useFirestore()) return firestoreStore;
   if (process.env.DATABASE_URL?.trim()) return sqlStore;
-  if (process.env.VERCEL) return sampleStore;
-  return sqlStore;
+  return sampleStore;
 }
 
 export const ensureSeeded: typeof sqlStore.ensureSeeded = (...args) => impl().ensureSeeded(...args);
 export const ensureInventory: typeof sqlStore.ensureInventory = (...args) => impl().ensureInventory(...args);
 export const upsertProfile: typeof sqlStore.upsertProfile = (...args) => impl().upsertProfile(...args);
-export const listListings: typeof sqlStore.listListings = async (...args) => {
+export const listListings: typeof sampleStore.listListings = async (...args) => {
   try {
     return await impl().listListings(...args);
   } catch {
@@ -31,7 +30,7 @@ export const getListing: typeof sqlStore.getListing = async (...args) => {
 };
 
 export async function listProducts(
-  filters: Parameters<typeof sqlStore.listListings>[0],
+  filters: Parameters<typeof sampleStore.listListings>[0],
 ): Promise<Product[]> {
   return listingsToProducts(await listListings(filters));
 }
@@ -39,6 +38,13 @@ export async function listProducts(
 export async function getProduct(id: string): Promise<Product | null> {
   const products = listingsToProducts(await listListings({}));
   return products.find((product) => product.id === productIdOf(id)) ?? null;
+}
+
+export async function relatedProducts(product: Product): Promise<{ versions: Product[]; others: Product[] }> {
+  const products = listingsToProducts(await listListings({}));
+  const versions = products.filter((row) => row.family === product.family && row.id !== product.id);
+  const others = products.filter((row) => row.family !== product.family).slice(0, 4);
+  return { versions, others };
 }
 export const createListing: typeof sqlStore.createListing = (...args) => impl().createListing(...args);
 export const getOrder: typeof sqlStore.getOrder = (...args) => impl().getOrder(...args);
@@ -55,8 +61,22 @@ export const openDispute: typeof sqlStore.openDispute = (...args) => impl().open
 export const resolveDispute: typeof sqlStore.resolveDispute = (...args) => impl().resolveDispute(...args);
 export const cancelUnpaid: typeof sqlStore.cancelUnpaid = (...args) => impl().cancelUnpaid(...args);
 export const walletFor: typeof sqlStore.walletFor = (...args) => impl().walletFor(...args);
-export const addStock: typeof sqlStore.addStock = (...args) => impl().addStock(...args);
-export const updateOffer: typeof sqlStore.updateOffer = (...args) => impl().updateOffer(...args);
+export const addStock: typeof sampleStore.addStock = (...args) => impl().addStock(...args);
+export const updateOffer: typeof sampleStore.updateOffer = (...args) => impl().updateOffer(...args);
+export const checkoutCart: typeof sampleStore.checkoutCart = (...args) => impl().checkoutCart(...args);
+export const payCheckout: typeof sampleStore.payCheckout = (...args) => impl().payCheckout(...args);
+export const getOrdersByCode: typeof sampleStore.getOrdersByCode = (...args) => impl().getOrdersByCode(...args);
+export const listAllOrders: typeof sampleStore.listAllOrders = (...args) => impl().listAllOrders(...args);
+export const updateShipment: typeof sampleStore.updateShipment = (...args) => impl().updateShipment(...args);
+export const recordMovement: typeof sampleStore.recordMovement = (...args) => impl().recordMovement(...args);
+export const listReviews: typeof sampleStore.listReviews = (...args) => impl().listReviews(...args);
+export const addReview: typeof sampleStore.addReview = (...args) => impl().addReview(...args);
+export const reviewSummary: typeof sampleStore.reviewSummary = (...args) => impl().reviewSummary(...args);
+export const findAccount: typeof sampleStore.findAccount = (...args) => impl().findAccount(...args);
+export const getAccount: typeof sampleStore.getAccount = (...args) => impl().getAccount(...args);
+export const signIn: typeof sampleStore.signIn = (...args) => impl().signIn(...args);
+export const signUp: typeof sampleStore.signUp = (...args) => impl().signUp(...args);
+export const sellerMeta: typeof sampleStore.sellerMeta = (...args) => impl().sellerMeta(...args);
 
 export async function listShops() {
   const listings = await listListings({});
