@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export function BuyButton({ listingId }: { listingId: string }) {
+export function BuyButton({ listingId, compact }: { listingId: string; compact?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -29,16 +29,20 @@ export function BuyButton({ listingId }: { listingId: string }) {
   }
 
   return (
-    <div className="mt-6">
+    <div className={compact ? "" : "mt-6"}>
       <button
         type="button"
         onClick={buy}
         disabled={busy}
-        className="w-full bg-flame px-4 py-3 font-semibold uppercase tracking-[0.16em] text-cream disabled:opacity-60"
+        className={
+          compact
+            ? "bg-flame px-3 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-cream disabled:opacity-60"
+            : "w-full bg-flame px-4 py-3 font-semibold uppercase tracking-[0.16em] text-cream disabled:opacity-60"
+        }
       >
-        {busy ? "Abrindo intermediador…" : "Comprar com proteção"}
+        {busy ? "…" : compact ? "Comprar" : "Comprar"}
       </button>
-      {error ? <p className="mt-2 text-sm text-flame">{error}</p> : null}
+      {error ? <p className={`text-flame ${compact ? "mt-1 text-[11px]" : "mt-2 text-sm"}`}>{error}</p> : null}
     </div>
   );
 }

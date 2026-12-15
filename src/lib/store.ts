@@ -1,3 +1,4 @@
+import { listingsToProducts, productIdOf, type Product } from "./products";
 import { useFirestore } from "./firebase-admin";
 import * as firestoreStore from "./store-firestore";
 import * as sampleStore from "./store-sample";
@@ -27,6 +28,17 @@ export const getListing: typeof sqlStore.getListing = async (...args) => {
     return sampleStore.getListing(...args);
   }
 };
+
+export async function listProducts(
+  filters: Parameters<typeof sqlStore.listListings>[0],
+): Promise<Product[]> {
+  return listingsToProducts(await listListings(filters));
+}
+
+export async function getProduct(id: string): Promise<Product | null> {
+  const products = listingsToProducts(await listListings({}));
+  return products.find((product) => product.id === productIdOf(id)) ?? null;
+}
 export const createListing: typeof sqlStore.createListing = (...args) => impl().createListing(...args);
 export const getOrder: typeof sqlStore.getOrder = (...args) => impl().getOrder(...args);
 export const listOrdersFor: typeof sqlStore.listOrdersFor = (...args) => impl().listOrdersFor(...args);

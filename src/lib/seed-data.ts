@@ -3,10 +3,9 @@ export const SAMPLE_SELLERS = [
   { id: "seller_addario", name: "Addario", email: "addario@sample.pista164", city: "Belém, PA" },
 ];
 
-export const SAMPLE_LISTINGS = [
+export const SAMPLE_CARS = [
   {
     id: "car_twin_mill_rlc",
-    sellerId: "seller_schubert",
     title: "Twin Mill — Red Line Club",
     series: "Hot Wheels · RLC Exclusive 2023",
     year: 2023,
@@ -22,7 +21,6 @@ export const SAMPLE_LISTINGS = [
   },
   {
     id: "car_r34_premium",
-    sellerId: "seller_addario",
     title: "Nissan Skyline GT-R (R34) Fast & Furious",
     series: "Hot Wheels · Premium Fast & Furious",
     year: 2024,
@@ -38,7 +36,6 @@ export const SAMPLE_LISTINGS = [
   },
   {
     id: "car_datsun_sth",
-    sellerId: "seller_schubert",
     title: "Datsun 510 Bluebird Super Treasure Hunt",
     series: "Hot Wheels · Super Treasure Hunt",
     year: 2022,
@@ -54,7 +51,6 @@ export const SAMPLE_LISTINGS = [
   },
   {
     id: "car_t1_th",
-    sellerId: "seller_addario",
     title: "Volkswagen T1 Panel Bus Treasure Hunt",
     series: "Hot Wheels · Treasure Hunt",
     year: 2024,
@@ -70,7 +66,6 @@ export const SAMPLE_LISTINGS = [
   },
   {
     id: "car_porsche_rs",
-    sellerId: "seller_schubert",
     title: "Porsche 911 Carrera RS 2.7",
     series: "Hot Wheels · Car Culture — Deutschland Design",
     year: 2023,
@@ -86,7 +81,6 @@ export const SAMPLE_LISTINGS = [
   },
   {
     id: "car_bone_shaker",
-    sellerId: "seller_addario",
     title: "Bone Shaker",
     series: "Hot Wheels · Mainline",
     year: 2024,
@@ -102,7 +96,6 @@ export const SAMPLE_LISTINGS = [
   },
   {
     id: "car_rx7_fb",
-    sellerId: "seller_schubert",
     title: "Mazda RX-7 FB",
     series: "Hot Wheels · Boulevard",
     year: 2023,
@@ -118,7 +111,6 @@ export const SAMPLE_LISTINGS = [
   },
   {
     id: "car_gt40_rlc",
-    sellerId: "seller_addario",
     title: "Ford GT40 — RLC",
     series: "Hot Wheels · RLC Exclusive",
     year: 2021,
@@ -134,7 +126,6 @@ export const SAMPLE_LISTINGS = [
   },
   {
     id: "car_civic_eg",
-    sellerId: "seller_schubert",
     title: "Honda Civic EG",
     series: "Hot Wheels · Boulevard",
     year: 2022,
@@ -150,7 +141,6 @@ export const SAMPLE_LISTINGS = [
   },
   {
     id: "car_countach",
-    sellerId: "seller_addario",
     title: "Lamborghini Countach",
     series: "Hot Wheels · Mainline",
     year: 2024,
@@ -166,7 +156,6 @@ export const SAMPLE_LISTINGS = [
   },
   {
     id: "car_190e",
-    sellerId: "seller_schubert",
     title: "Mercedes-Benz 190E 2.5-16",
     series: "Hot Wheels · Car Culture — Team Transport",
     year: 2023,
@@ -182,7 +171,6 @@ export const SAMPLE_LISTINGS = [
   },
   {
     id: "car_scrambler",
-    sellerId: "seller_addario",
     title: "Jeep Scrambler Treasure Hunt",
     series: "Matchbox · Moving Parts",
     year: 2023,
@@ -198,7 +186,6 @@ export const SAMPLE_LISTINGS = [
   },
   {
     id: "car_camaro69",
-    sellerId: "seller_schubert",
     title: "Chevy Camaro 1969",
     series: "Matchbox · Mainline",
     year: 2024,
@@ -214,7 +201,6 @@ export const SAMPLE_LISTINGS = [
   },
   {
     id: "car_solus",
-    sellerId: "seller_addario",
     title: "McLaren Solus GT",
     series: "Hot Wheels · Premium Exotics",
     year: 2024,
@@ -230,7 +216,6 @@ export const SAMPLE_LISTINGS = [
   },
   {
     id: "car_deora",
-    sellerId: "seller_schubert",
     title: "Deora II",
     series: "Hot Wheels · Ultra Hots",
     year: 2023,
@@ -246,7 +231,6 @@ export const SAMPLE_LISTINGS = [
   },
   {
     id: "car_fiat500",
-    sellerId: "seller_addario",
     title: "Fiat 500e",
     series: "Matchbox · Mainline Brasil",
     year: 2024,
@@ -261,3 +245,24 @@ export const SAMPLE_LISTINGS = [
     shippingCents: 1600,
   },
 ];
+
+function offerPrice(baseCents: number, sellerId: string): number {
+  if (sellerId === "seller_addario") return Math.round((baseCents * 1.07) / 100) * 100;
+  return baseCents;
+}
+
+function offerShipping(baseCents: number, sellerId: string): number {
+  if (sellerId === "seller_addario") return baseCents === 0 ? 0 : baseCents + 200;
+  return baseCents;
+}
+
+export const SAMPLE_LISTINGS = SAMPLE_CARS.flatMap((car) =>
+  SAMPLE_SELLERS.map((seller) => ({
+    ...car,
+    id: `${car.id}__${seller.id}`,
+    productId: car.id,
+    sellerId: seller.id,
+    priceCents: offerPrice(car.priceCents, seller.id),
+    shippingCents: offerShipping(car.shippingCents, seller.id),
+  })),
+);

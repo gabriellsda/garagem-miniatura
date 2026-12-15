@@ -1,13 +1,13 @@
 import { ListingCard } from "@/components/ListingCard";
 import { CONDITIONS, RARITIES } from "@/lib/catalog";
-import { listListings } from "@/lib/store";
+import { listProducts } from "@/lib/store";
 
 export default async function Home({
   searchParams,
 }: {
   searchParams: { q?: string; rarity?: string; condition?: string };
 }) {
-  const listings = await listListings({
+  const products = await listProducts({
     q: searchParams.q,
     rarity: searchParams.rarity,
     condition: searchParams.condition,
@@ -100,12 +100,12 @@ export default async function Home({
           </button>
         </form>
 
-        {listings.length === 0 ? (
+        {products.length === 0 ? (
           <p className="text-chrome">Nenhuma miniatura nesta busca.</p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {listings.map((listing) => (
-              <ListingCard key={listing.id} listing={listing} />
+            {products.map((product) => (
+              <ListingCard key={product.id} product={product} />
             ))}
           </div>
         )}
