@@ -1,8 +1,8 @@
 export const SAMPLE_SELLERS = [
   {
-    id: "seller_schubert",
-    name: "Schubert",
-    email: "schubert@sample.pista164",
+    id: "seller_schuber",
+    name: "Schuber",
+    email: "schuber@sample.pista164",
     city: "Belém, PA",
     contact: "(91) 99111-1640",
     since: "2021",
@@ -314,16 +314,16 @@ export const SAMPLE_LISTINGS = SAMPLE_CARS.flatMap((car) =>
 
 export const SAMPLE_REVIEWS = [
   {
-    id: "rev_schubert_1",
-    seller_id: "seller_schubert",
+    id: "rev_schuber_1",
+    seller_id: "seller_schuber",
     author: "Marina Costa",
     rating: 5,
-    text: "Twin Mill chegou lacrado, cartela reta. Schubert embalou com trava de blister.",
+    text: "Twin Mill chegou lacrado, cartela reta. Schuber embalou com trava de blister.",
     created_at: "2026-03-12T14:00:00.000Z",
   },
   {
-    id: "rev_schubert_2",
-    seller_id: "seller_schubert",
+    id: "rev_schuber_2",
+    seller_id: "seller_schuber",
     author: "Paulo Nunes",
     rating: 4,
     text: "Peça boa, prazo de Belém para Ananindeua bateu o que estava no pedido.",
@@ -343,4 +343,4 @@ export const SAMPLE_SERIES = [...new Set(SAMPLE_CARS.map((car) => car.series))].
   a.localeCompare(b),
 );
 
-export const MARKETPLACE_MARKER_LISTING_ID = SAMPLE_LISTINGS[0]?.id ?? "car_twin_mill_rlc__seller_schubert";
+export const MARKETPLACE_MARKER_LISTING_ID = SAMPLE_LISTINGS[0]?.id ?? "car_twin_mill_rlc__seller_schuber";

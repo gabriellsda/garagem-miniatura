@@ -14,7 +14,7 @@ export default async function MyShopPage() {
     return (
       <div className="space-y-5">
         <h1 className="font-display text-4xl leading-none sm:text-5xl">Minha loja</h1>
-        <p className="text-sm text-ink/70">Amostra: entre como Schubert ou Addario para ver preço e estoque da loja.</p>
+        <p className="text-sm text-ink/70">Amostra: entre como Schuber ou Addario para ver preço e estoque da loja.</p>
         <div className="flex flex-wrap gap-3">
           {SAMPLE_SELLERS.map((seller) => (
             <ShopEnter key={seller.id} sellerId={seller.id} name={seller.name} />

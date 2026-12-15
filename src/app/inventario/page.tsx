@@ -16,7 +16,7 @@ export default async function InventarioPage() {
     return (
       <div className="space-y-4">
         <h1 className="font-display text-5xl">Inventário</h1>
-        <p className="text-sm text-ink/70">Entre como Schubert ou Addario para ver custo, localização e motivos.</p>
+        <p className="text-sm text-ink/70">Entre como Schuber ou Addario para ver custo, localização e motivos.</p>
         <div className="flex flex-wrap gap-3">
           {SAMPLE_SELLERS.map((seller) => (
             <ShopEnter key={seller.id} sellerId={seller.id} name={seller.name} />
