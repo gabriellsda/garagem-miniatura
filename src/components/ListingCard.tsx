@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { Diecast } from "@/components/Diecast";
-import { BuyButton } from "@/components/BuyButton";
+import { SellerOffers } from "@/components/SellerOffers";
 import { labelOf, RARITIES } from "@/lib/catalog";
 import { brl } from "@/lib/money";
 import type { Product } from "@/lib/products";
 
 export function ListingCard({ product }: { product: Product }) {
   return (
-    <article className="cardboard flex flex-col overflow-hidden rounded-md">
+    <article className="cardboard grid overflow-hidden rounded-md sm:grid-cols-[minmax(0,1fr)_minmax(14rem,16rem)]">
       <Link href={`/carros/${product.id}`} className="group block">
         <div className="relative px-3 pt-4" style={{ background: product.color + "22" }}>
           {product.sample ? (
@@ -24,30 +24,18 @@ export function ListingCard({ product }: { product: Product }) {
             className="h-24 w-full"
           />
         </div>
-        <div className="space-y-1 px-3 pt-3">
+        <div className="space-y-1 p-3">
           <div className="text-[10px] uppercase tracking-[0.14em] text-chrome">
             {product.series} · {product.year}
           </div>
           <h2 className="font-display text-xl leading-none group-hover:text-flame">{product.title}</h2>
-          <div className="font-display text-2xl leading-none text-flame">
-            {brl(product.price_cents)}
-            <span className="ml-1 text-[10px] font-sans font-normal uppercase tracking-widest text-chrome">
-              a partir
-            </span>
-          </div>
+          <div className="text-[11px] text-chrome">a partir de {brl(product.price_cents)}</div>
         </div>
       </Link>
-      <ul className="mt-auto divide-y divide-black/5 px-3 py-2">
-        {product.offers.map((offer) => (
-          <li key={offer.listingId} className="flex items-center justify-between gap-2 py-2">
-            <div className="min-w-0">
-              <div className="truncate text-sm font-semibold">{offer.seller_name}</div>
-              <div className="font-display text-lg leading-none text-flame">{brl(offer.price_cents)}</div>
-            </div>
-            <BuyButton listingId={offer.listingId} compact />
-          </li>
-        ))}
-      </ul>
+      <div className="border-t border-black/5 bg-white/60 px-3 py-2 sm:border-l sm:border-t-0">
+        <div className="mb-1 text-[10px] uppercase tracking-widest text-chrome">lojas</div>
+        <SellerOffers offers={product.offers} compact />
+      </div>
     </article>
   );
 }

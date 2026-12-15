@@ -1,4 +1,5 @@
 import { listingsToProducts, productIdOf, type Product } from "./products";
+import { SAMPLE_SELLERS } from "./seed-data";
 import { useFirestore } from "./firebase-admin";
 import * as firestoreStore from "./store-firestore";
 import * as sampleStore from "./store-sample";
@@ -55,6 +56,29 @@ export const resolveDispute: typeof sqlStore.resolveDispute = (...args) => impl(
 export const cancelUnpaid: typeof sqlStore.cancelUnpaid = (...args) => impl().cancelUnpaid(...args);
 export const walletFor: typeof sqlStore.walletFor = (...args) => impl().walletFor(...args);
 export const addStock: typeof sqlStore.addStock = (...args) => impl().addStock(...args);
+export const updateOffer: typeof sqlStore.updateOffer = (...args) => impl().updateOffer(...args);
+
+export async function listShops() {
+  const listings = await listListings({});
+  const shops = new Map<
+    string,
+    { id: string; name: string; city: string; offers: number; stock: number }
+  >();
+  for (const listing of listings) {
+    const known = SAMPLE_SELLERS.find((seller) => seller.id === listing.seller_id);
+    const current = shops.get(listing.seller_id) ?? {
+      id: listing.seller_id,
+      name: known?.name ?? listing.seller_name ?? "Colecionador",
+      city: known?.city ?? listing.seller_city ?? "",
+      offers: 0,
+      stock: 0,
+    };
+    current.offers += 1;
+    current.stock += listing.stock;
+    shops.set(listing.seller_id, current);
+  }
+  return [...shops.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
 export const listInventory: typeof sqlStore.listInventory = (...args) => impl().listInventory(...args);
 export const inventorySummary: typeof sqlStore.inventorySummary = (...args) =>
   impl().inventorySummary(...args);

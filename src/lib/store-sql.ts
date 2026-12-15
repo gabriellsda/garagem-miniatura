@@ -2,12 +2,19 @@ import { sql } from "./db";
 import type { InventoryMovement, Listing, Order, OrderEvent } from "./catalog";
 import { platformFeeCents } from "./money";
 import { newId } from "./ids";
-import { SAMPLE_LISTINGS, SAMPLE_SELLERS } from "./seed-data";
+import { MARKETPLACE_MARKER_LISTING_ID, SAMPLE_LISTINGS, SAMPLE_SELLERS } from "./seed-data";
 import type { Viewer } from "./viewer";
 
 export async function ensureSeeded(): Promise<void> {
-  const rows = await sql<{ count: string }>("select count(*)::text as count from listings");
-  if (Number(rows[0]?.count ?? 0) > 0) return;
+  const marker = await sql<{ id: string }>("select id from listings where id = $1", [
+    MARKETPLACE_MARKER_LISTING_ID,
+  ]);
+  if (marker.length > 0) return;
+
+  await sql(
+    "delete from inventory_movements where listing_id in (select id from listings where sample = true)",
+  );
+  await sql("delete from listings where sample = true");
 
   for (const seller of SAMPLE_SELLERS) {
     await sql(
@@ -20,7 +27,7 @@ export async function ensureSeeded(): Promise<void> {
       `insert into listings (
         id, seller_id, title, series, year, scale, condition, rarity, silhouette,
         color, accent, description, price_cents, shipping_cents, stock, status, sample
-      ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,1,'active', true)`,
+      ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'active', true)`,
       [
         car.id,
         car.sellerId,
@@ -36,14 +43,15 @@ export async function ensureSeeded(): Promise<void> {
         car.description,
         car.priceCents,
         car.shippingCents,
+        "stock" in car ? Number(car.stock) : 1,
       ],
     );
     await insertMovement({
       listingId: car.id,
       sellerId: car.sellerId,
       kind: "entrada",
-      quantity: 1,
-      balanceAfter: 1,
+      quantity: "stock" in car ? Number(car.stock) : 1,
+      balanceAfter: "stock" in car ? Number(car.stock) : 1,
       note: "Entrada inicial de amostra",
     });
   }
@@ -587,6 +595,25 @@ export async function addStock(
   });
   const listing = await getListing(listingId);
   if (!listing) throw new Error("Anúncio não encontrado.");
+  return listing;
+}
+
+export async function updateOffer(
+  sellerId: string,
+  listingId: string,
+  input: { priceCents: number; stock: number },
+): Promise<Listing> {
+  const updated = await sql(
+    `update listings
+     set price_cents = $3,
+         stock = $4,
+         status = case when $4 > 0 then 'active' else 'sold' end
+     where id = $1 and seller_id = $2`,
+    [listingId, sellerId, input.priceCents, input.stock],
+  );
+  void updated;
+  const listing = await getListing(listingId);
+  if (!listing || listing.seller_id !== sellerId) throw new Error("Anúncio não encontrado.");
   return listing;
 }
 

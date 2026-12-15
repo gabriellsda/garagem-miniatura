@@ -22,7 +22,7 @@ function toListing(car: (typeof SAMPLE_LISTINGS)[number]): Listing {
     description: car.description,
     price_cents: car.priceCents,
     shipping_cents: car.shippingCents,
-    stock: 1,
+    stock: "stock" in car ? Number(car.stock) : 1,
     status: "active",
     sample: true,
     created_at: SAMPLE_CREATED_AT,
@@ -31,7 +31,12 @@ function toListing(car: (typeof SAMPLE_LISTINGS)[number]): Listing {
   };
 }
 
-const CATALOG = SAMPLE_LISTINGS.map(toListing);
+const cache = globalThis as unknown as { gmCatalog?: Listing[] };
+
+function catalog(): Listing[] {
+  cache.gmCatalog ??= SAMPLE_LISTINGS.map(toListing);
+  return cache.gmCatalog;
+}
 
 function unavailable(): never {
   throw new Error("Pedidos e anúncios reais precisam de Postgres ou Firestore.");
@@ -48,7 +53,7 @@ export async function listListings(filters: {
   sellerId?: string;
 }): Promise<Listing[]> {
   const needle = filters.q?.trim().toLowerCase();
-  return CATALOG.filter((listing) => {
+  return catalog().filter((listing) => {
     if (filters.sellerId && listing.seller_id !== filters.sellerId) return false;
     if (!filters.sellerId && (listing.status !== "active" || listing.stock <= 0)) return false;
     if (needle) {
@@ -62,7 +67,7 @@ export async function listListings(filters: {
 }
 
 export async function getListing(id: string): Promise<Listing | null> {
-  return CATALOG.find((listing) => listing.id === id) ?? null;
+  return catalog().find((listing) => listing.id === id) ?? null;
 }
 
 export async function createListing(
@@ -153,6 +158,19 @@ export async function addStock(
   _note: string,
 ): Promise<Listing> {
   return unavailable();
+}
+
+export async function updateOffer(
+  sellerId: string,
+  listingId: string,
+  input: { priceCents: number; stock: number },
+): Promise<Listing> {
+  const listing = catalog().find((row) => row.id === listingId);
+  if (!listing || listing.seller_id !== sellerId) throw new Error("Anúncio não encontrado.");
+  listing.price_cents = input.priceCents;
+  listing.stock = input.stock;
+  listing.status = input.stock > 0 ? "active" : "sold";
+  return listing;
 }
 
 export async function listInventory(_sellerId: string): Promise<InventoryMovement[]> {

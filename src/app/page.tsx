@@ -103,7 +103,7 @@ export default async function Home({
         {products.length === 0 ? (
           <p className="text-chrome">Nenhuma miniatura nesta busca.</p>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-3 lg:grid-cols-2">
             {products.map((product) => (
               <ListingCard key={product.id} product={product} />
             ))}

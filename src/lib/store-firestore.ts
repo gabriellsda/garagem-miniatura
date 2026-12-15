@@ -3,7 +3,7 @@ import type { InventoryMovement, Listing, Order, OrderEvent } from "./catalog";
 import { firestore } from "./firebase-admin";
 import { newId } from "./ids";
 import { platformFeeCents } from "./money";
-import { SAMPLE_LISTINGS, SAMPLE_SELLERS } from "./seed-data";
+import { MARKETPLACE_MARKER_LISTING_ID, SAMPLE_LISTINGS, SAMPLE_SELLERS } from "./seed-data";
 import type { Viewer } from "./viewer";
 
 function nowIso() {
@@ -116,8 +116,12 @@ async function insertMovement(input: {
 }
 
 export async function ensureSeeded(): Promise<void> {
-  const existing = await firestore().collection("listings").limit(1).get();
-  if (!existing.empty) return;
+  const marker = await firestore().collection("listings").doc(MARKETPLACE_MARKER_LISTING_ID).get();
+  if (marker.exists) return;
+  const stale = await firestore().collection("listings").where("sample", "==", true).get();
+  for (const doc of stale.docs) {
+    await doc.ref.delete();
+  }
   const batch = firestore().batch();
   for (const seller of SAMPLE_SELLERS) {
     batch.set(firestore().collection("profiles").doc(seller.id), {
@@ -146,7 +150,7 @@ export async function ensureSeeded(): Promise<void> {
         description: car.description,
         price_cents: car.priceCents,
         shipping_cents: car.shippingCents,
-        stock: 1,
+        stock: "stock" in car ? Number(car.stock) : 1,
         status: "active",
         sample: true,
         created_at: nowIso(),
@@ -155,8 +159,8 @@ export async function ensureSeeded(): Promise<void> {
       listingId: car.id,
       sellerId: car.sellerId,
       kind: "entrada",
-      quantity: 1,
-      balanceAfter: 1,
+      quantity: "stock" in car ? Number(car.stock) : 1,
+      balanceAfter: "stock" in car ? Number(car.stock) : 1,
       note: "Entrada inicial de amostra",
     });
   }
@@ -654,6 +658,27 @@ export async function addStock(sellerId: string, listingId: string, quantity: nu
     quantity: qty,
     balanceAfter: stock,
     note: note.trim() || "Entrada de estoque",
+  });
+  const listing = await getListing(listingId);
+  if (!listing) throw new Error("Anúncio não encontrado.");
+  return listing;
+}
+
+export async function updateOffer(
+  sellerId: string,
+  listingId: string,
+  input: { priceCents: number; stock: number },
+): Promise<Listing> {
+  const listingRef = firestore().collection("listings").doc(listingId);
+  await firestore().runTransaction(async (tx) => {
+    const snap = await tx.get(listingRef);
+    const data = snap.data();
+    if (!data || data.seller_id !== sellerId) throw new Error("Anúncio não encontrado.");
+    tx.update(listingRef, {
+      price_cents: input.priceCents,
+      stock: input.stock,
+      status: input.stock > 0 ? "active" : "sold",
+    });
   });
   const listing = await getListing(listingId);
   if (!listing) throw new Error("Anúncio não encontrado.");

@@ -256,6 +256,12 @@ function offerShipping(baseCents: number, sellerId: string): number {
   return baseCents;
 }
 
+function offerStock(carId: string, sellerId: string): number {
+  const n = carId.length;
+  if (sellerId === "seller_addario") return 1 + (n % 3);
+  return 4 + (n % 3);
+}
+
 export const SAMPLE_LISTINGS = SAMPLE_CARS.flatMap((car) =>
   SAMPLE_SELLERS.map((seller) => ({
     ...car,
@@ -264,5 +270,8 @@ export const SAMPLE_LISTINGS = SAMPLE_CARS.flatMap((car) =>
     sellerId: seller.id,
     priceCents: offerPrice(car.priceCents, seller.id),
     shippingCents: offerShipping(car.shippingCents, seller.id),
+    stock: offerStock(car.id, seller.id),
   })),
 );
+
+export const MARKETPLACE_MARKER_LISTING_ID = SAMPLE_LISTINGS[0]?.id ?? "car_twin_mill_rlc__seller_schubert";
