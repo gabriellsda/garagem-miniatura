@@ -2,8 +2,8 @@ import Link from "next/link";
 import { CompareToggle } from "@/components/AddToCart";
 import { Diecast } from "@/components/Diecast";
 import { SellerOffers } from "@/components/SellerOffers";
-import { labelOf, RARITIES } from "@/lib/catalog";
-import { brl } from "@/lib/money";
+import { labelOf, RARITIES, yearLotLabel } from "@/lib/catalog";
+import { brlRange, copiesLabel } from "@/lib/money";
 import type { Product } from "@/lib/products";
 
 export function ListingCard({ product }: { product: Product }) {
@@ -28,10 +28,12 @@ export function ListingCard({ product }: { product: Product }) {
           </div>
           <div className="space-y-1 p-3">
             <div className="text-[10px] uppercase tracking-[0.14em] text-chrome">
-              {product.series} · {product.year}
+              {product.series} · {yearLotLabel(product.year, product.lot)}
             </div>
             <h2 className="font-display text-xl leading-none group-hover:text-flame">{product.title}</h2>
-            <div className="text-[11px] text-chrome">a partir de {brl(product.price_cents)}</div>
+            <div className="text-[11px] text-chrome">
+              {copiesLabel(product.copies)} · {brlRange(product.price_cents, product.max_cents)}
+            </div>
           </div>
         </Link>
         <div className="px-3 pb-2">

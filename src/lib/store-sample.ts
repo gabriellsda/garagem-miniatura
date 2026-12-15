@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { InventoryMovement, Listing, Order, OrderEvent } from "./catalog";
+import { normalizeLot, type InventoryMovement, type Listing, type Order, type OrderEvent } from "./catalog";
 import { newId } from "./ids";
 import {
   expectedDate,
@@ -30,6 +30,7 @@ function toListing(car: (typeof SAMPLE_LISTINGS)[number]): Listing {
     title: car.title,
     series: car.series,
     year: car.year,
+    lot: normalizeLot("lot" in car ? car.lot : undefined),
     scale: "1:64",
     condition: car.condition,
     rarity: car.rarity,
@@ -124,6 +125,8 @@ export type ListingFilters = {
   city?: string;
   minCents?: number;
   maxCents?: number;
+  year?: number;
+  lot?: string;
 };
 
 export async function listListings(filters: ListingFilters): Promise<Listing[]> {
@@ -139,12 +142,14 @@ export async function listListings(filters: ListingFilters): Promise<Listing[]> 
       if (filters.rarity && listing.rarity !== filters.rarity) return false;
       if (filters.condition && listing.condition !== filters.condition) return false;
       if (filters.series && listing.series !== filters.series) return false;
+      if (typeof filters.year === "number" && listing.year !== filters.year) return false;
+      if (filters.lot && normalizeLot(listing.lot) !== normalizeLot(filters.lot)) return false;
       if (filters.city && (listing.seller_city ?? "") !== filters.city) return false;
       if (typeof filters.minCents === "number" && listing.price_cents < filters.minCents) return false;
       if (typeof filters.maxCents === "number" && listing.price_cents > filters.maxCents) return false;
       return true;
     })
-    .slice(0, 80);
+    .slice(0, 200);
 }
 
 export async function getListing(id: string): Promise<Listing | null> {
@@ -157,6 +162,7 @@ export async function createListing(
     title: string;
     series: string;
     year: number;
+    lot?: string;
     condition: string;
     rarity: string;
     silhouette: string;
@@ -176,6 +182,7 @@ export async function createListing(
     title: input.title,
     series: input.series,
     year: input.year,
+    lot: normalizeLot(input.lot),
     scale: "1:64",
     condition: input.condition,
     rarity: input.rarity,

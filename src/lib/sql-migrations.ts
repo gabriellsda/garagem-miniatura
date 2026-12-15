@@ -117,4 +117,10 @@ alter table orders add column if not exists buyer_city text;
 alter table orders add column if not exists stock_held boolean not null default false;
 `,
   },
+  {
+    name: "004_lot.sql",
+    sql: `
+alter table listings add column if not exists lot text not null default '';
+`,
+  },
 ];

@@ -39,6 +39,7 @@ export type Listing = {
   title: string;
   series: string;
   year: number;
+  lot?: string;
   scale: string;
   condition: string;
   rarity: string;
@@ -58,6 +59,38 @@ export type Listing = {
   location?: string;
   family?: string;
 };
+
+/** Peg/case letter for that year, when known. Empty if we do not have it. */
+export function normalizeLot(value: unknown): string | undefined {
+  const lot = String(value ?? "")
+    .trim()
+    .toUpperCase();
+  if (!lot) return undefined;
+  if (!/^[A-Z][A-Z0-9]?$/.test(lot)) return undefined;
+  return lot;
+}
+
+export function yearLotLabel(year: number, lot?: string | null): string {
+  const code = normalizeLot(lot);
+  return code ? `${year} · lote ${code}` : String(year);
+}
+
+/** 2026 lots the user remembers. Not a complete case list. */
+export const SAMPLE_YEAR_LOTS: { year: number; lots: string[] }[] = [
+  { year: 2026, lots: ["J", "K", "L"] },
+];
+
+export function lotPath(year: number | string, lot: string): string {
+  const code = normalizeLot(lot) ?? String(lot).trim().toUpperCase();
+  return `/lotes/${year}/${code.toLowerCase()}`;
+}
+
+export function parseLotParam(year: string, lot: string): { year: number; lot: string } | null {
+  const y = Number(year);
+  const code = normalizeLot(lot);
+  if (!Number.isInteger(y) || y < 1968 || !code) return null;
+  return { year: y, lot: code };
+}
 
 export type InventoryMovement = {
   id: string;

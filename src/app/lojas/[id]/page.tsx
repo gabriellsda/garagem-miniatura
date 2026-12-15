@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ListingCard } from "@/components/ListingCard";
+import { LotCarRow } from "@/components/LotCarRow";
 import { ReviewForm } from "@/components/ReviewForm";
 import { ShopEnter } from "@/components/ShopEnter";
 import { shopById } from "@/lib/shop-session";
@@ -36,9 +36,9 @@ export default async function ShopPage({ params }: { params: { id: string } }) {
       {products.length === 0 ? (
         <p className="text-chrome">Nenhuma peça nesta loja.</p>
       ) : (
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="space-y-2">
           {products.map((product) => (
-            <ListingCard key={product.id} product={product} />
+            <LotCarRow key={product.id} product={product} />
           ))}
         </div>
       )}

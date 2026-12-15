@@ -25,15 +25,16 @@ export async function ensureSeeded(): Promise<void> {
   for (const car of SAMPLE_LISTINGS) {
     await sql(
       `insert into listings (
-        id, seller_id, title, series, year, scale, condition, rarity, silhouette,
+        id, seller_id, title, series, year, lot, scale, condition, rarity, silhouette,
         color, accent, description, price_cents, shipping_cents, stock, status, sample
-      ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'active', true)`,
+      ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,'active', true)`,
       [
         car.id,
         car.sellerId,
         car.title,
         car.series,
         car.year,
+        "lot" in car && typeof car.lot === "string" ? car.lot : "",
         "1:64",
         car.condition,
         car.rarity,
@@ -153,6 +154,8 @@ export async function listListings(filters: {
   city?: string;
   minCents?: number;
   maxCents?: number;
+  year?: number;
+  lot?: string;
 }): Promise<Listing[]> {
   await ensureInventory();
   const clauses = ["l.status = 'active'", "l.stock > 0"];
@@ -179,6 +182,14 @@ export async function listListings(filters: {
   if (filters.series) {
     params.push(filters.series);
     clauses.push(`l.series = $${params.length}`);
+  }
+  if (typeof filters.year === "number") {
+    params.push(filters.year);
+    clauses.push(`l.year = $${params.length}`);
+  }
+  if (filters.lot) {
+    params.push(filters.lot.toUpperCase());
+    clauses.push(`upper(l.lot) = $${params.length}`);
   }
   const rows = await sql<Listing>(
     `select l.*, p.display_name as seller_name, p.city as seller_city

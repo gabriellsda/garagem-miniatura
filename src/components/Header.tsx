@@ -16,8 +16,8 @@ export function Header({ viewer }: { viewer: Viewer | null }) {
         </Link>
         {viewer ? (
           <nav className="hidden items-center gap-5 text-sm text-cream/80 sm:flex">
-            <Link href="/#catalogo" className="hover:text-lemon">
-              Catálogo
+            <Link href="/lotes" className="hover:text-lemon">
+              Lotes
             </Link>
             <Link href="/lojas" className="hover:text-lemon">
               Lojas
@@ -52,8 +52,8 @@ export function Header({ viewer }: { viewer: Viewer | null }) {
           </nav>
         ) : (
           <nav className="hidden items-center gap-5 text-sm text-cream/80 sm:flex">
-            <Link href="/#catalogo" className="hover:text-lemon">
-              Catálogo
+            <Link href="/lotes" className="hover:text-lemon">
+              Lotes
             </Link>
             <Link href="/lojas" className="hover:text-lemon">
               Lojas
@@ -68,7 +68,7 @@ export function Header({ viewer }: { viewer: Viewer | null }) {
           </nav>
         )}
         <nav className="flex flex-wrap justify-end gap-x-3 gap-y-1 text-[11px] uppercase tracking-widest text-cream/80 sm:hidden">
-          <Link href="/#catalogo">Catálogo</Link>
+          <Link href="/lotes">Lotes</Link>
           <Link href="/lojas">Lojas</Link>
           <CartNav />
           <Link href="/entrar">Entrar</Link>

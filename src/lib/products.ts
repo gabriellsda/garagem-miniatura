@@ -16,6 +16,7 @@ export type Product = {
   title: string;
   series: string;
   year: number;
+  lot?: string;
   scale: string;
   rarity: string;
   silhouette: string;
@@ -24,6 +25,8 @@ export type Product = {
   description: string;
   sample: boolean;
   price_cents: number;
+  max_cents: number;
+  copies: number;
   offers: SellerOffer[];
   family: string;
 };
@@ -44,6 +47,7 @@ export function listingsToProducts(listings: Listing[]): Product[] {
         title: listing.title,
         series: listing.series,
         year: listing.year,
+        lot: listing.lot,
         scale: listing.scale,
         rarity: listing.rarity,
         silhouette: listing.silhouette,
@@ -52,6 +56,8 @@ export function listingsToProducts(listings: Listing[]): Product[] {
         description: listing.description,
         sample: listing.sample,
         price_cents: listing.price_cents,
+        max_cents: listing.price_cents,
+        copies: 0,
         offers: [],
         family: listing.family || id,
       };
@@ -68,6 +74,8 @@ export function listingsToProducts(listings: Listing[]): Product[] {
       stock: listing.stock,
     });
     product.price_cents = Math.min(product.price_cents, listing.price_cents);
+    product.max_cents = Math.max(product.max_cents, listing.price_cents);
+    product.copies += listing.stock;
   }
   for (const product of map.values()) {
     product.offers.sort((a, b) => a.price_cents - b.price_cents || a.seller_name.localeCompare(b.seller_name));

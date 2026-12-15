@@ -1,16 +1,20 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ListingCard } from "@/components/ListingCard";
+import { LotCarRow } from "@/components/LotCarRow";
 import { Diecast } from "@/components/Diecast";
 import { SellerOffers } from "@/components/SellerOffers";
-import { RARITIES, SILHOUETTES, labelOf } from "@/lib/catalog";
-import { brl } from "@/lib/money";
-import { getProduct, relatedProducts } from "@/lib/store";
+import { RARITIES, SILHOUETTES, labelOf, lotPath, yearLotLabel } from "@/lib/catalog";
+import { brlRange, copiesLabel } from "@/lib/money";
+import { getProduct, listProducts, relatedProducts } from "@/lib/store";
 
 export default async function CarPage({ params }: { params: { id: string } }) {
   const product = await getProduct(params.id);
   if (!product || product.offers.length === 0) notFound();
   const related = await relatedProducts(product);
+  const sameLot =
+    product.lot != null
+      ? (await listProducts({ year: product.year, lot: product.lot })).filter((row) => row.id !== product.id)
+      : [];
 
   return (
     <div className="space-y-8">
@@ -32,7 +36,15 @@ export default async function CarPage({ params }: { params: { id: string } }) {
             </div>
             <h1 className="font-display text-5xl leading-none">{product.title}</h1>
             <p className="text-sm uppercase tracking-[0.18em] text-chrome">
-              {product.series} · {product.year} · {product.scale} · {labelOf(SILHOUETTES, product.silhouette)}
+              {product.series} ·{" "}
+              {product.lot ? (
+                <Link href={lotPath(product.year, product.lot)} className="hover:text-flame">
+                  {yearLotLabel(product.year, product.lot)}
+                </Link>
+              ) : (
+                yearLotLabel(product.year, product.lot)
+              )}{" "}
+              · {product.scale} · {labelOf(SILHOUETTES, product.silhouette)}
             </p>
             <p className="max-w-prose text-ink/80">{product.description}</p>
           </div>
@@ -41,41 +53,54 @@ export default async function CarPage({ params }: { params: { id: string } }) {
         <aside className="space-y-4">
           <div className="cardboard rounded-md p-6">
             <div className="text-xs uppercase tracking-[0.2em] text-chrome">lojas</div>
+            <p className="mt-1 font-display text-3xl leading-none text-flame">
+              {brlRange(product.price_cents, product.max_cents)}
+            </p>
             <p className="mt-1 text-sm text-ink/70">
-              A partir de {brl(product.price_cents)} · {product.offers.length} ofertas
+              {copiesLabel(product.copies)} · {product.offers.length} lojas · baixo a alto
             </p>
             <div className="mt-4">
               <SellerOffers offers={product.offers} />
             </div>
           </div>
-          <Link
-            href="/#catalogo"
-            className="block text-center text-xs uppercase tracking-widest text-chrome hover:text-flame"
-          >
-            Voltar ao catálogo
-          </Link>
+          {product.lot ? (
+            <Link
+              href={lotPath(product.year, product.lot)}
+              className="block text-center text-xs uppercase tracking-widest text-chrome hover:text-flame"
+            >
+              Voltar ao lote {product.lot}
+            </Link>
+          ) : (
+            <Link href="/lotes" className="block text-center text-xs uppercase tracking-widest text-chrome hover:text-flame">
+              Voltar aos lotes
+            </Link>
+          )}
         </aside>
       </div>
+
+      {sameLot.length > 0 ? (
+        <section className="space-y-3">
+          <h2 className="font-display text-3xl">Mesmo lote</h2>
+          <ul className="space-y-2">
+            {sameLot.map((item) => (
+              <li key={item.id}>
+                <LotCarRow product={item} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {related.versions.length > 0 ? (
         <section className="space-y-3">
           <h2 className="font-display text-3xl">Outras versões deste carro</h2>
-          <div className="grid gap-3 lg:grid-cols-2">
+          <ul className="space-y-2">
             {related.versions.map((item) => (
-              <ListingCard key={item.id} product={item} />
+              <li key={item.id}>
+                <LotCarRow product={item} />
+              </li>
             ))}
-          </div>
-        </section>
-      ) : null}
-
-      {related.others.length > 0 ? (
-        <section className="space-y-3">
-          <h2 className="font-display text-3xl">Outras miniaturas</h2>
-          <div className="grid gap-3 lg:grid-cols-2">
-            {related.others.map((item) => (
-              <ListingCard key={item.id} product={item} />
-            ))}
-          </div>
+          </ul>
         </section>
       ) : null}
     </div>

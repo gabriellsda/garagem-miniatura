@@ -155,7 +155,7 @@ export function CartView({
           </div>
         </div>
       ) : null}
-      <Link href="/#catalogo" className="block text-xs uppercase tracking-widest text-chrome hover:text-flame">
+      <Link href="/lotes" className="block text-xs uppercase tracking-widest text-chrome hover:text-flame">
         Continuar no catálogo
       </Link>
     </div>

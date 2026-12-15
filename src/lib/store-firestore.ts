@@ -17,6 +17,7 @@ function listingFrom(id: string, data: DocumentData, extra?: Partial<Listing>): 
     title: String(data.title ?? ""),
     series: String(data.series ?? ""),
     year: Number(data.year ?? 0),
+    lot: String(data.lot ?? "") || undefined,
     scale: String(data.scale ?? "1:64"),
     condition: String(data.condition ?? ""),
     rarity: String(data.rarity ?? ""),
@@ -144,6 +145,7 @@ export async function ensureSeeded(): Promise<void> {
         title: car.title,
         series: car.series,
         year: car.year,
+        lot: "lot" in car && typeof car.lot === "string" ? car.lot : "",
         scale: "1:64",
         condition: car.condition,
         rarity: car.rarity,
@@ -235,6 +237,8 @@ export async function listListings(filters: {
   city?: string;
   minCents?: number;
   maxCents?: number;
+  year?: number;
+  lot?: string;
 }): Promise<Listing[]> {
   await ensureInventory();
   let query: Query = firestore().collection("listings");
@@ -258,6 +262,11 @@ export async function listListings(filters: {
   if (filters.rarity) rows = rows.filter((row) => row.rarity === filters.rarity);
   if (filters.condition) rows = rows.filter((row) => row.condition === filters.condition);
   if (filters.series) rows = rows.filter((row) => row.series === filters.series);
+  if (typeof filters.year === "number") rows = rows.filter((row) => row.year === filters.year);
+  if (filters.lot) {
+    const lot = filters.lot.toUpperCase();
+    rows = rows.filter((row) => String(row.lot ?? "").toUpperCase() === lot);
+  }
   if (filters.city) rows = rows.filter((row) => (row.seller_city ?? "") === filters.city);
   if (typeof filters.minCents === "number") rows = rows.filter((row) => row.price_cents >= filters.minCents!);
   if (typeof filters.maxCents === "number") rows = rows.filter((row) => row.price_cents <= filters.maxCents!);

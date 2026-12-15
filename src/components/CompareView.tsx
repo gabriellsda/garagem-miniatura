@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCart } from "@/components/CartClient";
+import { yearLotLabel } from "@/lib/catalog";
 import { brl } from "@/lib/money";
 import type { Product } from "@/lib/products";
 
@@ -18,7 +19,9 @@ export function CompareView({ products }: { products: Product[] }) {
             <Link href={`/carros/${product.id}`} className="font-display text-3xl leading-none hover:text-flame">
               {product.title}
             </Link>
-            <p className="mt-1 text-xs text-chrome">{product.series}</p>
+            <p className="mt-1 text-xs text-chrome">
+              {product.series} · {yearLotLabel(product.year, product.lot)}
+            </p>
             <p className="mt-3 font-display text-3xl text-flame">{brl(product.price_cents)}</p>
             <p className="text-sm">{product.offers.length} lojas</p>
             <button type="button" onClick={() => toggleCompare(product.id)} className="mt-3 text-xs uppercase tracking-widest text-chrome">

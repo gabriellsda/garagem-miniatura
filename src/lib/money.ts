@@ -5,6 +5,15 @@ export function brl(cents: number): string {
   }).format(cents / 100);
 }
 
+export function brlRange(minCents: number, maxCents: number): string {
+  if (minCents === maxCents) return brl(minCents);
+  return `${brl(minCents)} — ${brl(maxCents)}`;
+}
+
+export function copiesLabel(count: number): string {
+  return count === 1 ? "1 cópia" : `${count} cópias`;
+}
+
 export const PLATFORM_FEE_RATE = 0.07;
 
 export function platformFeeCents(priceCents: number): number {
